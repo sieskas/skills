@@ -13,6 +13,17 @@ A curated collection of ready-to-use skills for AI coding and product agents (**
 | [`figma-rapid-mockup`](./skills/figma-rapid-mockup/SKILL.md) 🇫🇷 | Studio-grade Figma mockups in record time (hackathon, product sprint, client demo), combining Mobbin references, the Figma MCP (frames, Variables, Auto Layout) and a scored review grid. |
 | [`webgl-threejs-craft`](./skills/webgl-threejs-craft/SKILL.md) | Battle-tested WebGL / Three.js / GLSL guardrails derived from real Windows GPU (ANGLE/Direct3D11) bugs: anti-`NaN` Bloom squares, opaque depth sorting + `renderOrder`, UV/mipmap seam prevention, shimmer-free starfields, linear ACES Filmic color calibration, and bubble-free `BackSide` atmospheres. |
 
+## Market study pack (know your product, your competitors and your customers)
+
+Run them in order; each one builds on the previous one's document.
+
+| Skill | Description |
+|---|---|
+| [`offer-inventory`](./skills/offer-inventory/SKILL.md) | Sourced inventory of what a company sells (modules, devices, integrations, plans, prices) by crossing its source code with its public site, plus the gaps between what the site promises and what the code does. |
+| [`competitive-landscape`](./skills/competitive-landscape/SKILL.md) | Direct and indirect competitors, public prices compared as a year-1 cost per unit, feature matrix, 2x2 positioning map and three evidence-backed positioning angles. |
+| [`review-mining`](./skills/review-mining/SKILL.md) | Public reviews of your product and your competitors (G2, Capterra, Amazon, app stores, Reddit...) ranked into what customers hate, what is missing and what is unsolved, real gaps separated from features customers do not find, and a fix plan. |
+| [`cross-ai-check`](./skills/cross-ai-check/SKILL.md) | Second opinion from other AIs: a detailed prompt with the same inputs and none of your conclusions, then a point-by-point comparison where every divergence is verified at the source. |
+
 ## Engineering workflow
 
 | Skill | Description |
