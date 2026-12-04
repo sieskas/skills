@@ -33,6 +33,7 @@ Run them in order; each one builds on the previous one's document.
 | [`project-harness-init`](./skills/project-harness-init/SKILL.md) | Initializes or audits an AI-ready context harness for any repository using Harness Engineering and Progressive Disclosure practices. |
 | [`browser-demo-review`](./skills/browser-demo-review/SKILL.md) | Verifies web/fullstack features through real browser runs, visual proof-of-work demos (Showboat & Rodney pattern) and an isolated Hostile Code Review. |
 | [`claude-code-bridge`](./skills/claude-code-bridge/SKILL.md) 🇫🇷 | Delegates coding tasks from Antigravity to Claude Code (headless `claude.exe` with sessions resumable in Claude Desktop, or clipboard handoff). Includes a PowerShell helper script. |
+| [`fable-prompt-craft`](./skills/fable-prompt-craft/SKILL.md) 🇫🇷 | Crafts, optimizes, and audits prompts, multi-agent orchestrator briefs, autonomous loops (Ralph / Evaluator-Optimizer with circuit breakers), and `CLAUDE.md` / `SKILL.md` files calibrated for Claude Fable 5.2 (and Mythos 5.2). |
 
 ## Replica pack (clone an app, make it your own)
 
