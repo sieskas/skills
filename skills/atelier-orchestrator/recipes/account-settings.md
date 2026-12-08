@@ -35,8 +35,8 @@ and error state:
 | Communication | language of e-mails, separate from the interface language |
 | Notifications | what the account is told, in the app and by e-mail |
 | Security | password, sessions |
-| API | keys: create, name, revoke; usage against the plan's quota |
-| Plan | current plan and what it includes; no price for a paying account |
+| API | keys: create, name, revoke, last used; usage against the plan's quota; the MCP server address and how to connect an agent; the user's own AI provider key (`recipes/assistant.md`) |
+| Plan | current plan and what it includes; AI credits remaining and used this month, buy a pack; no price for a paying account |
 | Data | export, delete the account |
 
 Short sections sit side by side from 1280 px. The page reads in natural

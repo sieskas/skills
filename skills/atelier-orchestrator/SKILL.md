@@ -5,8 +5,9 @@ description: >-
   plans, decides and verifies, coding agents (Claude Opus 5.5) write the code,
   and separate evaluators grade the result against a frozen grid until it
   clears the bar. Carries the house rules for architecture, code, tests and
-  interface quality, recipes for a reports feature and for the account and
-  settings area, and the rules that keep graded loops fast and cheap. Use
+  interface quality, recipes for a reports feature, the account and
+  settings area, the public API with its MCP server and the in-app
+  assistant, and the rules that keep graded loops fast and cheap. Use
   when the user says "build this app", "run it as orchestrator", "start a
   graded loop", "polish this page until it scores 8", "add reports", "add the
   profile and settings", or hands over a product idea and wants it built
@@ -196,8 +197,9 @@ at intake and write it in `STATE.md`.
     from the files, with the owner.
 
 For what comes back in every product, follow the recipes:
-`recipes/landing-page.md`, `recipes/reports.md` and
-`recipes/account-settings.md`. For any screen, the rules are in
+`recipes/landing-page.md`, `recipes/reports.md`,
+`recipes/account-settings.md`, `recipes/public-api-and-mcp.md` and
+`recipes/assistant.md`. For any screen, the rules are in
 `house/ui-rules.md`.
 
 ## What you decide and what you escalate
@@ -264,4 +266,6 @@ Two more rounds of layout work will not make 800 px fit in 700.
 | `recipes/landing-page.md` | the product needs a landing page |
 | `recipes/reports.md` | the product needs reports |
 | `recipes/account-settings.md` | the product needs accounts |
+| `recipes/public-api-and-mcp.md` | the product exposes a public API and an MCP server (default for a SaaS) |
+| `recipes/assistant.md` | the product has an in-app assistant (default for a SaaS) |
 | `templates.md` | writing a brief, a grid, a state file, an escalation |
