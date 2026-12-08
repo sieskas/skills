@@ -72,13 +72,13 @@ most of its round waiting.
 - **Bundle budget as a test.** The build fails over the ceiling. Nobody
   raises the ceiling to pass; move code out of the first load instead.
 - **Translation keys.** A test checks every key exists in every language.
-- **Architecture rules as tests** (ArchUnit, ESLint boundaries), so the
+- **Architecture rules as tests** (ArchUnit, import-linter, Deptrac, NetArchTest, ESLint boundaries; see `house/stacks/`), so the
   judge of code does not spend tokens on what a rule can check.
 - **Flaky policy.** Fails once in the suite and passes alone: record it.
   Fails twice in a row: it is a bug, fix it before grading.
 - **Inherited-failure check.** Before blaming a round, run the failing spec
   on a clean copy of the base commit.
-- **Mutation testing on the core rules** (PIT, 60 % or more on the packages
+- **Mutation testing on the core rules** (PIT, mutmut, Infection, Stryker, cargo-mutants: 60 % or more on the packages
   that hold business rules). Coverage alone says the code ran, not that a
   test would notice a change.
 

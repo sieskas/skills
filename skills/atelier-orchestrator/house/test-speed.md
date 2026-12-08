@@ -24,26 +24,36 @@ the environment, so one setting serves every session.
   tool may take the whole per-builder budget; the budget is per session, not
   per tool.
 
-## Settings per tool
+## The four numbers
 
-Read from environment variables set by the orchestrator in the brief and
-written in the project's `CLAUDE.md`; sensible defaults when absent.
+The profile gives four numbers, named after the default stack's tools but
+meaning the same thing in every stack. Each stack file (`stacks/`) says
+which setting reads which.
 
-| tool | where | setting |
+| variable | means | typical reader |
 | --- | --- | --- |
-| Gradle | `gradle.properties` | `org.gradle.parallel=true`, `org.gradle.caching=true`, `org.gradle.workers.max=${ATELIER_GRADLE_FORKS}` |
-| Gradle test task | `build.gradle.kts` | `maxParallelForks = (System.getenv("ATELIER_GRADLE_FORKS") ?: "1").toInt()`; `forkEvery = 0` |
-| JUnit 5 | `junit-platform.properties` | `junit.jupiter.execution.parallel.enabled=true`, `mode.default=same_thread`, `mode.classes.default=concurrent`, `config.strategy=fixed`, `config.fixed.parallelism=${ATELIER_JUNIT_PARALLELISM}` |
-| Spring Boot tests | test classes | share one context per slice (same `@SpringBootTest` configuration), a database per fork: Testcontainers with a container per JVM, or a schema named after the fork (`gradle.test.worker` property). A class that changes shared state of the context (the clock bean, a mocked bean, a cache, a feature flag) is tagged `@Isolated` or resets it in a `finally`: classes of one fork run concurrently on the same context |
-| Vitest | `vitest.config.ts` | `pool: 'threads'`, `maxWorkers: Number(process.env.ATELIER_VITEST_WORKERS ?? 1)`, `isolate: true` |
-| Playwright | `playwright.config.ts` | `fullyParallel: true`, `workers: Number(process.env.ATELIER_PLAYWRIGHT_WORKERS ?? 1)`, `retries: 0` locally |
-| Playwright data | specs | a spec that only reads signs in with the plan's seed account; a spec that writes uses the numbered account of its worker (`pro`, `pro2`, `pro3`, `pro4`: the seed creates one per plan up to the Playwright worker cap, see `architecture.md`) or creates what it needs; no spec depends on another's rows |
-| Measurer | script | runs after the e2e gate, never during it: it reads timings |
+| `ATELIER_GRADLE_FORKS` | heavy processes at once, each with its own database or schema (1 to 1.5 GB each) | Gradle test forks, pytest-xdist or Django `--parallel`, paratest processes, `dotnet test` assemblies |
+| `ATELIER_JUNIT_PARALLELISM` | threads inside one process, sharing its memory | JUnit 5 parallelism, `cargo test --test-threads`, xUnit max threads |
+| `ATELIER_VITEST_WORKERS` | light workers for unit tests of the web (one core each, little memory) | Vitest, Jest |
+| `ATELIER_PLAYWRIGHT_WORKERS` | browsers at once, each 0.5 to 1 GB plus the browser | Playwright, Cypress |
 
-Classes or specs that cannot run concurrently by nature (a migration test, a
-rate limiter) are tagged (`@Isolated`, `test.describe.configure({ mode:
-'serial' })`) with the reason in the test; the tag is for the nature of the
-test, never for a flaky one.
+Rules that hold in every stack:
+
+- **A database per heavy process.** Testcontainers with one container per
+  process, or a schema or file named after the worker. Two processes on one
+  schema is the first cause of "fails only in parallel".
+- **A class or module that changes shared state** (the clock, a mock, a
+  cache, a feature flag) is tagged isolated or resets it in a `finally`.
+- **End-to-end data per worker.** A spec that only reads signs in with the
+  plan's seed account; a spec that writes uses the numbered account of its
+  worker (`pro`, `pro2`, `pro3`, `pro4`; the seed creates one per plan up to
+  the browser cap, see `architecture.md`) or creates what it needs. No spec
+  depends on another's rows.
+- **The measurer runs after the end-to-end gate, never during it**: it
+  reads timings.
+- Classes or specs that cannot run concurrently by nature (a migration
+  test, a rate limiter) are tagged serial with the reason in the test; the
+  tag is for the nature of the test, never for a flaky one.
 
 ## What the orchestrator writes in the project
 

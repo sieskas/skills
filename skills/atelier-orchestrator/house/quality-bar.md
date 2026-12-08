@@ -8,7 +8,7 @@ All green, on the commit that will be graded:
 
 | gate | passes when |
 | --- | --- |
-| backend tests | unit, slice and ArchUnit tests pass |
+| backend tests | unit, slice and architecture tests pass (the stack file names the tool) |
 | typecheck and lint | no error, no new warning |
 | web unit tests | pass |
 | build | succeeds, first load under the weight ceiling |

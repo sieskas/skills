@@ -25,8 +25,10 @@ say which default you took.
 
 ## Stack and house rules
 
-9. Does the project keep the default stack (`house/architecture.md`)? If it
-   departs from it, where and why?
+9. Which stack: the default (`java-spring` + `react-vite` + Postgres) or
+   another from `house/stacks/` (Next.js, Django, Laravel, Rust, ASP.NET
+   Core; SQLite or MongoDB)? If none fits, why, and the stack file is
+   written before the first brief.
 10. Any rule stricter than the house (no comments, a licence, a naming rule,
    a persistence rule)?
 

@@ -5,32 +5,46 @@ that says where and why.
 
 ## Stack
 
-| layer | default |
-| --- | --- |
-| backend | Spring Boot, current Java LTS or newer, Gradle wrapper |
-| persistence | Spring Data JPA / Hibernate, `ddl-auto=validate`, Flyway migrations |
-| database | Postgres, one database |
-| API contract | OpenAPI generated from the code, client generated from OpenAPI |
-| generated code | Lombok, MapStruct |
-| web | React, Vite, TypeScript, Tailwind, TanStack Query, react-i18next |
-| tests | JUnit, ArchUnit, Vitest, Playwright |
-| local run | Docker Compose, one stack per branch, each on its own ports |
+The rules on this page do not depend on the stack. The stack is chosen at
+intake and written in `CLAUDE.md`; what each one needs to follow these
+rules (tools, settings, traps) is in `stacks/`, one file per framework:
 
-No microservices. No second datastore until an ADR shows the first one
-cannot do the job.
+| file | backend or web |
+| --- | --- |
+| `stacks/java-spring.md` | Spring Boot, Gradle, JPA, Flyway: the default backend |
+| `stacks/react-vite.md` | React, Vite, TypeScript, TanStack Query: the default web |
+| `stacks/nextjs.md` | Next.js when the web renders on the server |
+| `stacks/django.md` | Django and Django REST framework |
+| `stacks/laravel.md` | Laravel |
+| `stacks/laravel-rust.md` | Laravel Rust (beta): the Laravel conventions on Axum and Tokio |
+| `stacks/aspnet-core.md` | ASP.NET Core with EF Core |
+| `stacks/databases.md` | which database and the shared rules (indexes first); then `postgres.md`, `sqlite.md` or `mongodb.md` |
+
+Default: `java-spring` with `react-vite` and Postgres. Another stack is an
+intake answer, not an ADR; mixing two backends is an ADR.
+
+Whatever the stack: one database, no microservices, no second datastore
+until an ADR shows the first one cannot do the job, an API contract
+generated from the code and a client generated from the contract, tests
+that run in parallel within the session's budget, one local stack per
+branch on its own ports.
 
 ## Backend rules
 
 - **Layers with one direction.** Controllers call services, services call
-  repositories and ports. Entities do not leave the repository package;
-  services return domain or DTO types. An ArchUnit test enforces it.
-- **Everything persists through JPA.** No native SQL in application code.
-  Plain SQL only where an ADR allows it (a reporting view, a migration).
+  repositories and ports. Entities do not leave the persistence layer;
+  services return domain or DTO types. An architecture test enforces it
+  (the stack file names the tool).
+- **Everything persists through the stack's data layer** (its ORM or query
+  builder). No raw SQL in application code; plain SQL only where an ADR
+  allows it (a reporting view, a migration).
 - **A primary key on every table**, foreign keys with a decided delete rule,
   times in UTC.
-- **Schema changes are migrations.** Never edit an applied migration.
-- **Every endpoint declares its protection.** An annotation says who may
-  call it, or says it is public and why. An undeclared endpoint is refused
+- **Schema changes are migrations**, versioned in the repository, applied
+  by the stack's migration tool; the schema is validated against the code
+  at startup. Never edit an applied migration.
+- **Every endpoint declares its protection.** An annotation, attribute or
+  decorator says who may call it, or says it is public and why. An undeclared endpoint is refused
   at startup or by a test. Deny by default.
 - **Entitlements are decided on the server.** What a plan may read is
   filtered in a service, from values stored in the database, never from a
@@ -42,7 +56,7 @@ cannot do the job.
 - **External systems are ports.** Each has an interface and a synthetic
   local adapter, so the product runs and is tested without the real system.
   Synthetic data is labelled as such on every screen that shows it.
-- **Time comes from one clock bean.** Nothing calls the system clock
+- **Time comes from one injected clock.** Nothing calls the system clock
   directly, so tests can set the date.
 - **Secrets stay in `.env`**, ignored by git; `.env.example` lists the
   names.
@@ -63,8 +77,8 @@ can sign in without looking anything up.
   each parallel end-to-end worker that writes has its own account
   (`test-speed.md`).
 - **Signed out is the visitor.** No account for it.
-- **The seed is a file in the repository** (a CSV under the backend's
-  resources), loaded at startup when the flag is on. No account is created
+- **The seed is a file in the repository** (a CSV or fixture under the
+  backend), loaded at startup when the flag is on. No account is created
   by hand, and none is hardcoded in a test.
 - **The flag is off by default** and the loader refuses any host that is
   not local (`localhost`, `127.0.0.1`, `*.localhost`, `*.test`). A test
@@ -87,8 +101,8 @@ can sign in without looking anything up.
 - **A weight ceiling on the first load**, checked by the build. Signed-in
   extras (assistant bubble, notification bell) load after the page, in a
   slot whose size is reserved.
-- **Server state in the query cache, keyed per reader.** Signing in or out
-  clears it.
+- **Server state in one query cache, keyed per reader.** Signing in or out
+  clears it. Local UI state stays local.
 - **Every string is a translation key**, present in every language file.
   Product words follow one terminology file.
 - **Design tokens, not ad-hoc values.** Colours, spacing, radii and type
@@ -99,8 +113,8 @@ can sign in without looking anything up.
 ## Repository layout
 
 ```
-backend/        application, tests, migrations, seed data
-web/            application, unit tests, end-to-end specs, scripts
+backend/        application, tests, migrations, seed data (the stack file says what is inside)
+web/            application, unit tests, end-to-end specs, scripts (absent when the backend renders the pages)
 docs/adr/       one decision per file, MADR, English, never edited once accepted
 docs/house/     these rules, copied in and adapted at project start
 docs/ui-review/ grids, state, rounds, screenshots

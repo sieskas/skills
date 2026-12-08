@@ -215,6 +215,7 @@ Two more rounds of layout work will not make 800 px fit in 700.
 | `loop/context.md` | briefing or replacing a session, after a compaction |
 | `loop/retro.md` | closing a batch; before changing a house rule |
 | `house/architecture.md` | setting the house, reviewing a design |
+| `house/stacks/<stack>.md` | the stack chosen at intake: tools, settings, traps; `databases.md` for the datastore |
 | `house/quality-bar.md` | writing gates and briefs |
 | `house/test-speed.md` | setting the test budget, a suite that is slow or flaky in parallel |
 | `tools/machine-profile.ps1`, `.sh` | at intake and whenever the machine's load changes |
