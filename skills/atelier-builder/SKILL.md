@@ -79,6 +79,14 @@ in `STATE.md` and change it in its own commit.
 A test that fails once in the suite and passes alone is recorded as flaky.
 If it fails twice in a row it is a bug: fix it.
 
+**Circuit breaker.** Three attempts on the same red gate. If the same error
+(same test, same message) comes back after two fixes, or your diff for the
+attempt is the same as the one before, stop: write in `STATE.md` what fails,
+what you tried and your hypothesis of the cause, then report to the
+orchestrator. A fourth attempt on the same wall is the most expensive thing
+a builder does, and the orchestrator can see what you cannot (a decision, a
+rule that conflicts, another slice's change).
+
 Suites run in parallel within your budget (`docs/house/test-speed.md`).
 Each gate line in `STATE.md` carries its duration. A test that passes alone
 and fails in parallel is an isolation bug of the test (shared rows, a

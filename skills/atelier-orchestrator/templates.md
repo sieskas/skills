@@ -53,6 +53,9 @@ evidence (paths), open questions, invalidated paths (loop/context.md).
 
 Frozen for this loop. Bar: 8 on every criterion for every page and tier, no
 open defect of severity 3 or 4. Round limit: 4.
+Budget per round: <minutes> of builder time, <tokens or generations if a
+paid tool is used>. Over budget: the round ends where it is and is graded
+as is; the overrun goes in `STATE.md` under round durations.
 
 ## Scope
 Pages: ...   Tiers: ...   Languages: ...

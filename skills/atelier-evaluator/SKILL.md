@@ -68,10 +68,17 @@ by a screen edge, tap targets under 44 px on narrow viewports, and one JPEG
 of the first screen. It prints a table and exits non-zero when a hard limit
 is broken (overflow, CLS at 0.1 or more, a console error).
 
+With `--previous out/round-1` it also compares each screenshot with the
+previous round's, pixel for pixel, and marks the pairs that are identical.
+A route whose files changed in the round but whose screens did not is
+reported as **unchanged**: the fix did not land (wrong build, cache, dead
+code path) and it is not sent to a judge until that is explained.
+
 Then:
 
 1. Map the numbers to the grid's measured criteria, per page and plan.
 2. List the flagged pages: any measured criterion under the bar.
+   List the unchanged pages separately: changed files, identical screens.
 3. Do not comment on taste. Your output is numbers and a list.
 
 The script reports the empty share and the cut blocks of every screen. On
@@ -106,7 +113,9 @@ the orchestrator's answer if it asks you to rescore.
 7. Say what you could not test.
 
 Write `round-N/<page>.md`: the score table, the defect list, what you could
-not test. Plain Markdown, no advice on how to fix.
+not test, and the three defects that cost the page the most points. Plain
+Markdown: you rank, you do not prescribe the fix. What to do about a defect
+is decided by the orchestrator, who sees every round and every page.
 
 ## Consistency judge
 

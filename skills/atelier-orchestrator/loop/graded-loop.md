@@ -34,9 +34,11 @@ builder fixes  →  gates  →  snapshot  →  measure  →  judge  →  round-N
    here; there is nothing to grade.
 3. **Snapshot** the commit and serve it on its own port. Write the commit
    hash at the top of `round-N.md`.
-4. **Measure** (`atelier-evaluator`, measurer role). The script fills every
-   measured criterion and lists the pages that fail one. This costs seconds
-   and no judgement.
+4. **Measure** (`atelier-evaluator`, measurer role, with `--previous` on
+   the last round's output). The script fills every measured criterion,
+   lists the pages that fail one and the pages whose files changed but
+   whose screens did not. This costs seconds and no judgement. An unchanged
+   page is not judged: find out why the fix is not on the screen first.
 5. **Judge.** One judge session per page, only for:
    - pages whose files changed in this round (map the diff to routes),
    - pages the measurer flagged,
@@ -97,6 +99,21 @@ After each round, in this order:
 4. A previously passing criterion regressed: revert the change that caused
    it before doing anything else.
 5. Otherwise: next round.
+
+## After the loop
+
+A loop that only leaves a score has taught nothing. Before closing it:
+
+- **Codify the recurring defects.** A defect that came back in two rounds,
+  or that appeared on two pages, becomes a line in `house/ui-rules.md`, a
+  check in the measurer, or a step in a recipe, so the next loop starts
+  without it. Write it in the round where it is understood, not later.
+- **Write what the first round should have had.** From the round files,
+  list what the builders would have done from the start had they known;
+  that list is the next brief's "Already ruled out" and the seed of a
+  recipe when the same kind of product comes again.
+- **Record the cost**: rounds, minutes, tokens, against the gain in score,
+  in `STATE.md`. The next grid's round limit and budget come from there.
 
 ## Severity
 

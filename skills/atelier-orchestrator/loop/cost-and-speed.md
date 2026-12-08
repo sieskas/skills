@@ -16,7 +16,8 @@ estimate.
 | Nobody sees differences between pages | judges each see one page | one consistency judge, last round only |
 | Judges count pixels | a model estimating "35 % empty" from an image | the script measures; the judge reads numbers |
 | Rounds on problems no layout can fix | content taller than the screen | escalate content decisions in the round they are measured |
-| A round graded on the wrong build | fixes not deployed | snapshot by commit hash |
+| A round graded on the wrong build | fixes not deployed | snapshot by commit hash; measurer compares screens with the last round and flags the unchanged ones |
+| A builder on its fifth try at the same red gate | no circuit breaker | three attempts, same error twice: stop, write, report |
 | An agent stalled for an hour | usage limit, hung browser | timestamped lines in `STATE.md`; check when a step is late |
 | Opus for mechanical work | captures, greps, gate runs | Sonnet for measurer, reader and gate runs |
 | Briefs that retype the project | context paid at every spawn | point to `docs/house/`, the grid and `STATE.md` |

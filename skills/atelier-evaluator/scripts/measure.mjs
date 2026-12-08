@@ -4,10 +4,13 @@
 // share of each screen, blocks cut by a screen edge and small tap targets.
 // Usage: node measure.mjs --base URL --routes routes.json [--viewports WxH,...]
 //        [--out DIR] [--ready SELECTOR] [--header SELECTOR] [--blocks SELECTOR]
-//        [--channel chrome|msedge]
+//        [--channel chrome|msedge] [--previous DIR]
+// --previous DIR: the last round's output folder; screenshots identical to
+// that round's (same pixels) are marked unchanged in measure.json and the table.
 
 import { chromium } from 'playwright';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const args = Object.fromEntries(
@@ -23,6 +26,14 @@ if (!args.base || !args.routes) {
 }
 
 const base = args.base.replace(/\/$/, '');
+const previous = new Map();
+if (args.previous) {
+  const file = join(args.previous, 'measure.json');
+  if (!existsSync(file)) { console.error(`--previous: ${file} not found`); process.exit(2); }
+  for (const entry of JSON.parse(readFileSync(file, 'utf8')).results) {
+    if (entry.hash) previous.set(`${entry.route}@${entry.viewport}`, entry.hash);
+  }
+}
 const routes = JSON.parse(readFileSync(args.routes, 'utf8'));
 const viewports = (args.viewports ?? '1440x900,820x1180,390x844').split(',').map((size) => {
   const [width, height] = size.split('x').map(Number);
@@ -160,12 +171,16 @@ for (const route of routes) {
       await page.waitForTimeout(600);
       const measured = await page.evaluate(inPage, { headerSelector, blockSelector, tapMin: limits.tap });
       const cls = Number((await page.evaluate(() => window.__cls)).toFixed(4));
+      const pixels = await page.screenshot({ type: 'png' });
+      const hash = createHash('sha1').update(pixels).digest('hex');
       await page.screenshot({ path: join(out, `${id}.jpg`), type: 'jpeg', quality: 60 });
       Object.assign(entry, measured, {
         cls,
         consoleErrors,
         worstEmpty: Math.max(0, ...measured.screens.slice(0, -1).map((screen) => screen.empty), measured.screens.length === 1 ? measured.screens[0].empty : 0),
         screenshot: `${id}.jpg`,
+        hash,
+        unchanged: previous.size > 0 ? previous.get(`${entry.route}@${entry.viewport}`) === hash : undefined,
       });
     } catch (error) {
       entry.error = String(error).slice(0, 300);
@@ -180,8 +195,9 @@ writeFileSync(join(out, 'measure.json'), JSON.stringify({ base, limits, results 
 
 let hardFailures = 0;
 const flagged = new Set();
-console.log('route | viewport | overflow | CLS | worst empty | cut | small taps | console');
-console.log('--- | --- | --- | --- | --- | --- | --- | ---');
+const unchanged = new Set();
+console.log('route | viewport | overflow | CLS | worst empty | cut | small taps | console | same as previous');
+console.log('--- | --- | --- | --- | --- | --- | --- | --- | ---');
 for (const entry of results) {
   if (entry.error) {
     hardFailures += 1;
@@ -193,10 +209,12 @@ for (const entry of results) {
   const soft = entry.worstEmpty > limits.empty || entry.cut.length > 0 || entry.smallTargets.length > 0;
   if (hard) hardFailures += 1;
   if (hard || soft) flagged.add(entry.route);
+  if (entry.unchanged) unchanged.add(entry.route);
   console.log(
-    `${entry.route} | ${entry.viewport} | ${entry.overflow ? 'YES' : 'no'} | ${entry.cls} | ${Math.round(entry.worstEmpty * 100)} % | ${entry.cut.length} | ${entry.smallTargets.length} | ${entry.consoleErrors.length}`,
+    `${entry.route} | ${entry.viewport} | ${entry.overflow ? 'YES' : 'no'} | ${entry.cls} | ${Math.round(entry.worstEmpty * 100)} % | ${entry.cut.length} | ${entry.smallTargets.length} | ${entry.consoleErrors.length} | ${entry.unchanged === undefined ? '-' : entry.unchanged ? 'YES' : 'no'}`,
   );
 }
 console.log(`\nFlagged routes: ${[...flagged].join(', ') || 'none'}`);
+if (previous.size > 0) console.log(`Unchanged since previous (every viewport identical): ${[...unchanged].filter((route) => results.filter((r) => r.route === route).every((r) => r.unchanged)).join(', ') || 'none'}`);
 console.log(`Written: ${join(out, 'measure.json')}`);
 process.exit(hardFailures > 0 ? 1 : 0);
