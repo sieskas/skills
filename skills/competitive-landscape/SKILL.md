@@ -84,3 +84,13 @@ else Markdown):
   threat: put it in the summary.
 - Ask the user before browsing through their own browser profile; see `review-mining` for access
   limits of review sites.
+
+## When a page refuses the fetch tool
+
+Review sites, dynamic pricing pages and forums often answer a fetch with
+403 or an empty shell. That is not a missing fact: search the page on
+Google and read it in the user's browser through the Claude in Chrome
+extension (or the built-in browser pane), as any visitor would, then
+record the URL and the date read. No CAPTCHA solved, no sign-in, no
+paywall. A page still unreadable is marked `unread`, never summarised
+from a search snippet as if it had been read.

@@ -11,7 +11,7 @@ and Gradle 9 documentation in December 2026.
 | --- | --- |
 | language | current Java LTS (25) or newer; records for values and DTOs |
 | build | Gradle wrapper, Kotlin DSL, version catalog (`libs.versions.toml`), `org.gradle.configuration-cache=true` |
-| frame | Spring Boot 4 (Spring 7, Security 7, Hibernate 7), modular starters (`spring-boot-starter-webmvc`, one `-test` starter per technology), Bean Validation |
+| frame | Spring Boot 4 (Spring 7, Security 7, Hibernate 7), modular starters (`spring-boot-starter-webmvc`, `spring-boot-starter-restclient` for any `RestClient` adapter since webmvc no longer provides `RestClient.Builder`, one `-test` starter per technology), Bean Validation |
 | persistence | Hibernate through JPA, `spring.jpa.hibernate.ddl-auto=validate`, Flyway (`spring-boot-starter-flyway` + `flyway-database-postgresql`; Community covers every current Postgres) |
 | contract | springdoc-openapi 3 generates `openapi.json` from the controllers; the web client is generated from it |
 | generated code | MapStruct for mappings; Lombok only on entities and builders (records cover DTOs); getters written by the IDE are an acceptable Lombok-free option |
@@ -103,20 +103,38 @@ The shared layering is in `quality-bar.md`; here is the Java shape of it.
   `@Import(SecurityConfig.class)`, otherwise it tests the default
   configuration) and `@DataJpaTest` on Testcontainers Postgres, never H2: a
   test on another database proves nothing about this one.
-- **Integration, in Gherkin**: Cucumber-JVM 8 (`cucumber-junit-platform-engine`,
-  `cucumber-spring`), one `@CucumberContextConfiguration` + `@SpringBootTest`
-  class for the whole run, Postgres from Testcontainers with
+- **Integration, in Gherkin**: Cucumber-JVM 8.x (the Cucumber library
+  version, not Java 8: `io.cucumber:cucumber-bom:8.1.0`, `cucumber-java`,
+  `cucumber-spring`, `cucumber-junit-platform-engine`, plus
+  `org.junit.platform:junit-platform-suite` and a `@Suite` runner with
+  `@SelectClasspathResource("features")`). One `@CucumberContextConfiguration`
+  class for the whole run carrying `@SpringBootTest(webEnvironment = RANDOM_PORT)`
+  and `@AutoConfigureRestTestClient`, Postgres from Testcontainers with
   `@ServiceConnection`, HTTP through `RestTestClient`. One `.feature` per
-  user-facing feature, written in the words of the product, step definitions
-  under `@ScenarioScope`. cucumber-spring keeps one Spring context per run,
-  so no `@DirtiesContext` in these tests; parallelism through
-  `cucumber.execution.parallel.enabled=true`. Boot 4 support is not stated
-  in Cucumber's docs: prove it on the first slice.
+  user-facing feature, written in the words of the product; step classes
+  carry `@ScenarioScope` only, never `@Component` (Cucumber 8 rejects it).
+  cucumber-spring keeps one Spring context per run, so no `@DirtiesContext`
+  in these tests. Put the `@SpringBootTest` and `@EnableWireMock` annotations
+  in one meta-annotation shared with the adapter's JUnit tests: both suites
+  then reuse the same cached context. Parallelism through
+  `cucumber.execution.parallel.enabled=true` and
+  `cucumber.execution.parallel.config.strategy=fixed`; the thread count is
+  `cucumber.execution.parallel.config.fixed.parallelism`, the
+  `junit.jupiter.execution.parallel.*` keys do not apply to Cucumber.
+  Proven on Boot 4.2.0, Spring 7.1, JUnit 6.1.3, Cucumber 8.1.0 (December
+  2026, 36 tests, three green runs).
 - **External HTTP adapters** (a weather API, a payment provider): two
   different tests. The business logic uses the fake adapter behind the port.
-  The real adapter has its own test against **WireMock** (`wiremock-spring-boot`,
-  `@EnableWireMock`): a real HTTP server, so the contract, error bodies,
-  timeouts and retries are exercised. `WireMockContainer` (Testcontainers)
+  The real adapter has its own test against **WireMock** (`wiremock-spring-boot`
+  4.x, `@EnableWireMock`, proven on Boot 4.2.0): a real HTTP server, so the
+  contract, error bodies, timeouts and retries are exercised. When parallel
+  Cucumber scenarios share the WireMock server, set
+  `@ConfigureWireMock(resetWireMockServer = false, registerSpringBean = true)`:
+  each scenario stubs only its own keys through the injected `WireMockServer`
+  and removes them in an `@After` hook. With the default reset, a starting
+  scenario wipes the stubs of the others (6 failures out of 30 in the proof).
+  WireMock 3 brings Jackson 2 next to Boot's Jackson 3; different packages,
+  no conflict. `WireMockContainer` (Testcontainers)
   only when the application itself runs in a container or the mappings are
   shared with another language. Never mock `RestClient` itself.
 - **Protection tests on every controller**: as each plan, as a visitor, as
@@ -141,7 +159,9 @@ The shared layering is in `quality-bar.md`; here is the Java shape of it.
   (`org.gradle.parallel` only helps a multi-project build);
   `build.gradle.kts` in `tasks.test`:
   `maxParallelForks = (System.getenv("ATELIER_GRADLE_FORKS") ?: "1").toInt()`
-  and `systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", System.getenv("ATELIER_JUNIT_PARALLELISM") ?: "2")`:
+  and `systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", System.getenv("ATELIER_JUNIT_PARALLELISM") ?: "2")`,
+  plus `systemProperty("cucumber.execution.parallel.config.fixed.parallelism", System.getenv("ATELIER_CUCUMBER_PARALLELISM") ?: "2")`
+  (Jupiter's key does not limit Cucumber):
   `junit-platform.properties` is a plain properties file and does not expand
   environment variables. The static part of `junit-platform.properties`:
   `junit.jupiter.execution.parallel.enabled=true`,
@@ -179,5 +199,13 @@ its duration.
   `equals` and a constant `hashCode` (the id is null before persist).
 - `flyway-core` alone on Boot 4: no migration runs, then `validate` fails on
   an empty schema.
+- `spring-boot-starter-webmvc` alone with a `RestClient` adapter:
+  `NoSuchBeanDefinitionException: RestClient$Builder`; add
+  `spring-boot-starter-restclient`.
+- `expectBody(Dto.class)` on a `problem+json` error response: Jackson fails;
+  keep the `ResponseSpec` and assert with `expectStatus()` and `jsonPath`.
+- Gradle inside a Claude app session on Windows: the daemon cannot open its
+  loopback socket under the app's `%TMP%`; point `TMP` and `TEMP` at an
+  ordinary folder before calling the wrapper.
 - Spring Boot upgrades change defaults and packages: read the release notes,
   run the full suite, one commit.

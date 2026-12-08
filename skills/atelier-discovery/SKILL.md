@@ -39,6 +39,15 @@ the orchestrator or by you directly; each writes its own file under
   account, no false identity, no paywall or bot check bypassed: those cross
   from research into espionage and breach the site's terms. A free sign-up
   needs the owner's yes, in their own name, terms read first.
+- **A refused read is not a missing fact.** When a public page answers a
+  fetch tool with 403, a bot wall or an empty shell (review sites, dynamic
+  pricing pages, forums), open it as a person would: search it on Google
+  and read it in the owner's browser through the Claude in Chrome
+  extension, or in the built-in browser pane, then record the URL and
+  the date as for any read. The browser reads what any visitor sees; it
+  solves no CAPTCHA, signs in nowhere, opens no paywall. A page still
+  unreadable after that is marked `unread`, never summarised from a
+  search snippet as if it had been read.
 - **Other AIs check conclusions, not gather them.** Use `cross-ai-check` at
   the end, on the findings that drive a decision.
 

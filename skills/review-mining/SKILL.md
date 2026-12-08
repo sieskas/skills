@@ -75,3 +75,13 @@ notes per site: [references/access-notes.md](references/access-notes.md).
   propose customer interviews rather than presenting three posts as a trend.
 - **Snippets are not reviews**: when a site is only readable through search snippets (often
   Reddit), say so and weight the findings as thin.
+
+## When a page refuses the fetch tool
+
+Review sites, dynamic pricing pages and forums often answer a fetch with
+403 or an empty shell. That is not a missing fact: search the page on
+Google and read it in the user's browser through the Claude in Chrome
+extension (or the built-in browser pane), as any visitor would, then
+record the URL and the date read. No CAPTCHA solved, no sign-in, no
+paywall. A page still unreadable is marked `unread`, never summarised
+from a search snippet as if it had been read.
