@@ -61,6 +61,12 @@ stop it; a subagent buried in your context gives none of that.
   context, never to a new one.
 - **A session's note is a report, not proof.** Read its diff or its round
   file before you count it.
+- **Conclusions in, output out.** A session reports in ten lines; logs,
+  screenshots and measurements stay on disk. You open a file to verify a
+  claim, never to read a session's work back. Rules in `loop/context.md`.
+- **Renew sessions on purpose.** A builder after two rounds on the same
+  slice, you after a full round: handoff written, new session from the
+  files. Never wait for a forced compaction (`loop/context.md`).
 - **You are woken when a session ends a turn.** Do not poll. If a session's
   last `STATE.md` line is older than its step should take, look at it.
 - **Shared files have one owner.** The layout, the header, the route table
@@ -198,6 +204,7 @@ Two more rounds of layout work will not make 800 px fit in 700.
 | `loop/graded-loop.md` | starting or resuming a graded loop |
 | `loop/cost-and-speed.md` | planning a loop, or when a round takes over an hour |
 | `loop/final-verification.md` | everything is merged and the application branch is about to move |
+| `loop/context.md` | briefing or replacing a session, after a compaction |
 | `house/architecture.md` | setting the house, reviewing a design |
 | `house/quality-bar.md` | writing gates and briefs |
 | `house/test-speed.md` | setting the test budget, a suite that is slow or flaky in parallel |

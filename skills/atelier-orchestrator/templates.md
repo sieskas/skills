@@ -23,6 +23,7 @@ INPUTS
 - Budget: <n> cores, <n> GB. ATELIER_GRADLE_FORKS=<n> ATELIER_JUNIT_PARALLELISM=<n>
   ATELIER_VITEST_WORKERS=<n> ATELIER_PLAYWRIGHT_WORKERS=<n>. Do not exceed it.
 - Already ruled out: <what was tried and why it failed>
+- Handoff: <handoffs/<previous session>.md, when you replace a session>
 
 OPERATING RULES
 - You own the quality and coherence of what you touch, not only the diff.
@@ -36,8 +37,13 @@ OPERATING RULES
 - One browser at a time. Close it between scripts.
 
 REPORT
-What changed, gate results with numbers, what you did not verify, what you
-recommend next.
+Ten lines or fewer: what changed, the commit, gate results with numbers,
+what you did not verify, what you recommend next. Logs, screenshots and
+measurements stay on disk; name their paths.
+
+HANDOFF
+Before you close, write handoffs/<your session name>.md: conclusion,
+evidence (paths), open questions, invalidated paths (loop/context.md).
 ```
 
 ## GRID.md

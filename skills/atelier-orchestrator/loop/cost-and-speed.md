@@ -20,6 +20,7 @@ estimate.
 | An agent stalled for an hour | usage limit, hung browser | timestamped lines in `STATE.md`; check when a step is late |
 | Opus for mechanical work | captures, greps, gate runs | Sonnet for measurer, reader and gate runs |
 | Briefs that retype the project | context paid at every spawn | point to `docs/house/`, the grid and `STATE.md` |
+| A builder in its fourth round on a compacted window | forced compaction lost the details | renew the session on purpose, handoff on disk (`context.md`) |
 | Full end-to-end suite after each small fix | slow gate in the inner loop | changed specs in the loop, full suite before grading |
 | Suites run one test at a time | default tool settings | parallel runs within a per-builder budget from the machine profile (below) |
 | Three builders starve each other | each runs tests at the machine's maximum | one profile, one budget per session, written in the brief |

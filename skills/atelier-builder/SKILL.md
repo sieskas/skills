@@ -29,7 +29,8 @@ on it.
 
 1. Read the brief, then `CLAUDE.md`, `docs/house/` and the ADRs the brief
    names. The project's files win over this skill.
-2. Read `STATE.md` if it exists: you may be resuming.
+2. Read `STATE.md` if it exists: you may be resuming. Read the handoff the
+   brief names: its invalidated paths are not to be tried again.
 3. Check you are in your own worktree, on your branch, and that your stack
    answers on its ports. Never work in the main checkout.
 4. Export the `ATELIER_*` variables from the brief's `Budget` line. They
@@ -140,6 +141,13 @@ page owner what changed so they recheck their page.
 
 ## Handing over
 
-Report in plain prose: what changed, each gate with its numbers, what you
-did not verify, the decisions you took alone, what you recommend next. A
-claim without a number or a path is not a result.
+Report in plain prose, ten lines or fewer: what changed, the commit, each
+gate with its numbers, what you did not verify, the decisions you took
+alone, what you recommend next. A claim without a number or a path is not a
+result. Logs and screenshots stay on disk; name the path.
+
+Before you close, write `handoffs/<your session name>.md` with four parts:
+conclusion, evidence (paths), open questions, invalidated paths. If your
+context was compacted mid-slice, reread the brief, the top of `STATE.md`
+and `docs/house/quality-bar.md` before the next edit, and trust no gate you
+do not see in the log.
