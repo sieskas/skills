@@ -55,6 +55,10 @@ OPERATING RULES
   that belongs to the owner; write it in STATE.md and continue on what does
   not depend on it.
 - Verify real results (tests, build, a browser) before you say done.
+- Needs no approval: retrying an idempotent command, re-running a gate,
+  restarting your own local stack, installing a dependency the stack file
+  names. Needs the owner: a destructive change on shared data, a new
+  dependency outside the stack file, a change to the grid or a threshold.
 - Do not weaken a test, a threshold or the grid.
 - Add a timestamped line to STATE.md at each step.
 - Commit locally, messages starting with <prefix>. Never push.

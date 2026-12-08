@@ -40,7 +40,7 @@ judge looks at core only until the last round.
 
 | work | model |
 | --- | --- |
-| plan, decide, verify | Fable |
+| plan, decide, verify: intake, grid, briefs and their feature questions, arbitration between judges, escalations, ADR trade-offs, final verification, retro | Fable, `high`; `medium` for a routine round |
 | code, tests, design-heavy fixes | Opus |
 | judging what a screen is like to use | Opus |
 | running scripts, capturing, summarising gate output, comprehension reads | Sonnet |

@@ -32,7 +32,7 @@ An evaluator that saw the code forgives what the screen does not show.
 
 | role | model | effort | writes |
 | --- | --- | --- | --- |
-| orchestrator (you) | Claude Fable | medium | briefs, grids, state, decisions, ADR proposals |
+| orchestrator (you) | Claude Fable | high for intake, grid, briefs, arbitration and escalations; medium for a routine round | briefs, grids, state, decisions, ADR proposals |
 | builder | Claude Opus | medium, high for design-heavy slices | code, tests, migrations, ADRs |
 | measurer | a script, run by a Sonnet session | low | measurement JSON, screenshots |
 | page judge | Claude Opus, one per page | medium | scores and defects for its page |
@@ -40,6 +40,21 @@ An evaluator that saw the code forgives what the screen does not show.
 | reader | Claude Sonnet | low | comprehension answers |
 
 Set effort with the harness parameter, not with words in a prompt.
+
+What only the orchestrator does, and nobody else (Anthropic's Fable 5.2
+guidance, December 2026: Fable as planner and orchestrator of other
+models, delegation only where work runs in parallel or needs its own
+context): turn an ambiguous ask into a definition of done and a grid;
+answer the feature questions of every brief; arbitrate when two judges or a
+judge and a builder disagree; decide an escalation and a trade-off (ADR);
+run the final verification and the retro. Everything else is delegated
+through the roles above. The orchestrator starts no extra subagent to
+re-check a builder or to review its own work: the evaluators are that check,
+and each subagent carries its whole context into the session's cost. A
+mature harness with Opus alone can beat a planner-and-cheap-executor split
+(benchmarks differ), so the pack keeps builders on Opus, never on a cheaper
+model, and measures rounds-to-bar in the retro rather than assuming the
+split pays.
 
 ## Sessions, not hidden subagents
 
