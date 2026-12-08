@@ -26,8 +26,10 @@
 ## Settings
 
 One page with sections, each saved on its own, each with a designed saved
-and error state. A section whose feature the owner did not ask for (API,
-Team, Modules, Fields, AI credits) is not built:
+and error state. The API section and the AI credits are always built (the
+public API, the MCP server and the assistant are mandatory). A section
+whose optional feature the owner did not ask for (Team, Modules, Fields)
+is not built:
 
 | section | holds |
 | --- | --- |

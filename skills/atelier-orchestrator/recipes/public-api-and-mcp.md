@@ -3,8 +3,9 @@
 A SaaS built by the atelier exposes what its screens do: a public REST API
 for scripts and integrations, and an MCP server so an agent (Claude,
 ChatGPT, an IDE) can work in the product on behalf of a signed-in user.
-Both are optional: built only when the owner asks for them at intake
-(Q8), then listed as plan features. Checked against the
+Both are mandatory, with the Swagger page: every SaaS ships them in v1
+without the owner having to ask, and the plans say what each includes.
+Checked against the
 MCP specification 2026-07-28 and current API practice in December 2026.
 
 ## One contract, three doors
@@ -39,8 +40,12 @@ MCP specification 2026-07-28 and current API practice in December 2026.
 - **Webhooks**: Standard Webhooks format (HMAC signature, timestamp, event
   id), retries with backoff, events versioned with the API, a delivery log
   the user can read in Settings.
-- **Docs**: the OpenAPI page plus a quick start that works by copy and paste
-  with a test key. Generated SDKs, date-based versioning and OAuth for
+- **Docs**: a Swagger UI page (or the stack's equivalent: Scalar on
+  ASP.NET Core) served from the generated OpenAPI document at `/docs`,
+  public, limited to the `/v1` routes, with "Authorize" taking an API key
+  so a reader can try a call; plus a quick start that works by copy and
+  paste with a test key. A gate checks that the page loads and that every
+  `/v1` route appears in it. Generated SDKs, date-based versioning and OAuth for
   third-party apps wait for a paying customer who asks.
 
 ## MCP server, v1

@@ -20,12 +20,16 @@ say which default you took.
 
 6. Which pages or features are in, and which are explicitly out?
 7. What is the one moment that should make a first-time visitor stop?
-8. Which optional features does the owner ask for: reports, accounts and
-   settings, the assistant, the public API and MCP server, custom fields
-   and feature modules, the tenant admin, the vendor's superadmin? Each has
-   a recipe (`recipes/`). A recipe applies only when the owner asked for
-   its feature; none is built by default, and the orchestrator does not add
-   one on its own. It may suggest one, once, with its cost.
+8. Mandatory for every SaaS, not a question: the public REST API with its
+   Swagger page, the MCP server (`recipes/public-api-and-mcp.md`) and the
+   in-app assistant (`recipes/assistant.md`). Ask only what they cover in
+   v1 (which resources, which plans include them). Then, which optional
+   features does the owner ask for: reports, accounts and settings, custom
+   fields and feature modules, the tenant admin, the vendor's superadmin?
+   Each has a recipe (`recipes/`). An optional recipe applies only when
+   the owner asked for its feature; none is built by default, and the
+   orchestrator does not add one on its own. It may suggest one, once,
+   with its cost.
 
 ## Stack and house rules
 
