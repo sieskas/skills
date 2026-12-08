@@ -59,6 +59,14 @@ branch on its own ports.
   real adapter is tested apart, against a stub HTTP server (WireMock or the
   stack's equivalent, `quality-bar.md` Tests), never by mocking the HTTP
   client.
+- **Heavy work leaves the request.** Anything that handles many items,
+  calls an external system per item, builds a report or an export, or
+  takes more than a second runs in a job behind a queue, in bounded
+  batches, idempotent and resumable, with its progress visible to the user
+  and a limit on concurrent workers. A request thread never starts its own
+  thread. The feature brief says so before the code exists (`templates.md`,
+  "Feature questions", "Load and parallelism") and names the number the
+  load test checks.
 - **Every write survives a repeat and a race.** Mutating endpoints accept an
   idempotency key or are naturally idempotent; the database carries the
   unique constraints and the version column (optimistic locking) that make

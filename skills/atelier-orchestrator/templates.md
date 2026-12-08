@@ -20,6 +20,15 @@ FEATURE QUESTIONS (the orchestrator answers each one here; "none" is an answer)
   click, do this at the same time? Which unique constraint, optimistic lock
   or idempotency key makes the second one harmless? Which test fires the
   same write twice in parallel and asserts one effect?
+- Load and parallelism: is this feature heavy? Signals: it touches many
+  rows or files at once, calls an external system per item, runs on a
+  schedule or for every request, is triggered by many users at the same
+  time, builds a report or an export, or takes more than a second. If any:
+  what leaves the request (job, queue, batch of <n>), how the work is split
+  and bounded (workers, backpressure, timeout), how a job is idempotent and
+  resumable, what the user sees meanwhile (progress, partial result), and
+  the number that defines success (rows per second, p95, concurrent users)
+  that the load test checks.
 - External calls: which ones, with which timeout, retry, circuit breaker
   and fallback (docs/house/architecture.md, "Ports")? What does the screen
   show when the breaker is open?

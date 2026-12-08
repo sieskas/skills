@@ -80,6 +80,16 @@ ArchUnit `slices()` rule below is the fallback when Modulith is not used.
   the real one otherwise. A property is explicit and testable; a profile
   switch is the house's old habit and flips silently when a profile is
   mistyped. Synthetic data carries a flag the API exposes.
+- **Background work**: `spring.threads.virtual.enabled=true` (Java 21+)
+  so blocking I/O on request and `@Async` threads is cheap; `@Async` and
+  `@Scheduled` only for work that may be lost on restart, and the scheduler
+  locked across instances (ShedLock) when there are several. Work that must
+  survive a restart goes through a persistent job queue (a jobs table with
+  `SELECT ... FOR UPDATE SKIP LOCKED`, JobRunr, or Spring Batch for file
+  imports), in bounded batches, idempotent per item, with progress stored
+  so the screen can show it. Never `new Thread`, never an unbounded
+  `parallelStream` on a request. The N+1 rule applies to batch reads too:
+  one query per batch, not per item.
 - **Errors**: `spring.mvc.problemdetails.enabled=true` and a
   `@RestControllerAdvice` that extends `ResponseEntityExceptionHandler`, so
   Spring's own exceptions (validation, 405, 415) and the house's share the
@@ -187,6 +197,8 @@ its duration.
 ## Traps that cost a round
 
 - A `@Transactional` on a controller: transactions belong to services.
+- A `@Transactional` around a whole batch job: one long transaction, locks
+  held for minutes, nothing resumable; one transaction per batch.
 - `@Transactional(readOnly = true)` missing on a service method that chains
   several reads: Hibernate flushes and dirty-checks for nothing (repository
   CRUD methods are already read-only).
