@@ -152,7 +152,10 @@ at intake and write it in `STATE.md`.
    each. Write each brief from `templates.md`, with its `Budget` line.
 5. **Gate.** Nothing is graded before the automatic gates are green. Gates
    are listed in `house/quality-bar.md`; they run in parallel within each
-   builder's budget (`house/test-speed.md`).
+   builder's budget (`house/test-speed.md`). Every brief names the four
+   test layers of the stack file (unit, Gherkin integration, stub server for
+   external HTTP adapters, load before the bar); the Gherkin features are
+   part of the slice, not a later task.
 6. **Grade.** Run the graded loop in `loop/graded-loop.md`: the script
    measures every page, one judge session per changed or flagged page, one
    consistency judge across all pages on the last round.

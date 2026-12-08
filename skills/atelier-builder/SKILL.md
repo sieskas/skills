@@ -87,7 +87,13 @@ orchestrator. A fourth attempt on the same wall is the most expensive thing
 a builder does, and the orchestrator can see what you cannot (a decision, a
 rule that conflicts, another slice's change).
 
-Suites run in parallel within your budget (`docs/house/test-speed.md`).
+Tests follow the four layers of `docs/house/quality-bar.md` with the tools
+of your stack file (`docs/house/stacks/<stack>.md`): unit tests on the
+logic with fakes behind the ports, Gherkin scenarios for each user-facing
+feature against the real stack, the real HTTP adapter tested against a stub
+server (never a mocked client), and a load simulation on the critical
+endpoint before the bar. Suites run in parallel within your budget
+(`docs/house/test-speed.md`).
 Each gate line in `STATE.md` carries its duration. A test that passes alone
 and fails in parallel is an isolation bug of the test (shared rows, a
 static, a fixed port): fix the isolation; never mark it serial or retry it
