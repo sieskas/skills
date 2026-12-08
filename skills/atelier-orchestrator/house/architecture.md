@@ -59,7 +59,9 @@ can sign in without looking anything up.
   `custom`, `admin`. Adapt the names to the product's plans.
 - **A second member of the same plan is the name plus 2**: `free2`, `pro2`.
   It exists to test what two accounts of one plan must not share, and what
-  two members of one organisation do share.
+  two members of one organisation do share. The seed goes on to 3 and 4 so
+  each parallel end-to-end worker that writes has its own account
+  (`test-speed.md`).
 - **Signed out is the visitor.** No account for it.
 - **The seed is a file in the repository** (a CSV under the backend's
   resources), loaded at startup when the flag is on. No account is created

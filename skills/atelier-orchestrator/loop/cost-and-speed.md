@@ -101,8 +101,13 @@ the judge false layout-shift numbers. You measure once and share.
    tools/machine-profile.ps1 -Builders N -Judges M` (Windows) or
    `tools/machine-profile.sh --builders N --judges M` (Linux, macOS), with the number of owner sessions and judge browsers that will
    run at the same time. Paste the block in `STATE.md` under `## Machine`.
-2. **Reserves** the script takes off the top: 2 logical cores and 4 GB for
-   the OS, you and the editor; 2 cores and 3 GB per judge browser; 1.5 GB
+   On macOS the script reads available memory from `memory_pressure`, not
+   from free pages (which are nearly always few). On Apple Silicon it shows
+   how many cores are fast and how many are slow; it counts them all, so
+   trust the measured gate durations over the core count.
+2. **Reserves** the script takes off the top: 2 logical cores for the OS,
+   you and the editor, and 4 GB that cap what is usable (they are already in
+   use, so they are not subtracted again from free memory); 2 cores and 3 GB per judge browser; 1.5 GB
    per builder for its local stack. What is left is split evenly between
    builders; give an uneven split by hand when one slice is e2e-heavy.
 3. **Per-tool values** from the per-builder share (the gates run one after
@@ -111,6 +116,9 @@ the judge false layout-shift numbers. You measure once and share.
    workers = cores − 1; Playwright workers = the smaller of cores / 2 and
    RAM / 1 GB, capped at 4. Settings and where they live:
    `house/test-speed.md`.
+   When the sessions asked for leave under 2 cores or 2 GB per builder, the
+   script says so: nothing will run in parallel. Run fewer sessions at once
+   or queue the judges, rather than starting them all at a budget of 1.
 4. **Write the budget** in the project's `CLAUDE.md` and in the `Budget`
    line of every brief (`templates.md`). The configuration reads it from the
    `ATELIER_*` environment variables, so changing a number never touches a

@@ -41,7 +41,7 @@ $diskFreeGb = [math]::Round($drive.Free / 1GB, 1)
 # keep 2 logical cores and 4 GB; each judge browser takes 2 cores and 3 GB;
 # each builder's local stack (database, backend, web dev server) takes 1.5 GB.
 $coresAvail = [math]::Max(1, $logical - 2 - 2 * $Judges)
-$ramAvail = [math]::Max(1.0, $ramFreeGb - 4 - 3 * $Judges - 1.5 * $Builders)
+$ramAvail = [math]::Max(1.0, [math]::Min($ramFreeGb, $ramTotalGb - 4) - 3 * $Judges - 1.5 * $Builders)
 
 $coresPer = [math]::Max(1, [math]::Floor($coresAvail / $Builders))
 $ramPer = [math]::Round($ramAvail / $Builders, 1)

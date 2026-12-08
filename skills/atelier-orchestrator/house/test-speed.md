@@ -34,10 +34,10 @@ written in the project's `CLAUDE.md`; sensible defaults when absent.
 | Gradle | `gradle.properties` | `org.gradle.parallel=true`, `org.gradle.caching=true`, `org.gradle.workers.max=${ATELIER_GRADLE_FORKS}` |
 | Gradle test task | `build.gradle.kts` | `maxParallelForks = (System.getenv("ATELIER_GRADLE_FORKS") ?: "1").toInt()`; `forkEvery = 0` |
 | JUnit 5 | `junit-platform.properties` | `junit.jupiter.execution.parallel.enabled=true`, `mode.default=same_thread`, `mode.classes.default=concurrent`, `config.strategy=fixed`, `config.fixed.parallelism=${ATELIER_JUNIT_PARALLELISM}` |
-| Spring Boot tests | test classes | share one context per slice (same `@SpringBootTest` configuration), a database per fork: Testcontainers with a container per JVM, or a schema named after the fork (`gradle.test.worker` property) |
+| Spring Boot tests | test classes | share one context per slice (same `@SpringBootTest` configuration), a database per fork: Testcontainers with a container per JVM, or a schema named after the fork (`gradle.test.worker` property). A class that changes shared state of the context (the clock bean, a mocked bean, a cache, a feature flag) is tagged `@Isolated` or resets it in a `finally`: classes of one fork run concurrently on the same context |
 | Vitest | `vitest.config.ts` | `pool: 'threads'`, `maxWorkers: Number(process.env.ATELIER_VITEST_WORKERS ?? 1)`, `isolate: true` |
 | Playwright | `playwright.config.ts` | `fullyParallel: true`, `workers: Number(process.env.ATELIER_PLAYWRIGHT_WORKERS ?? 1)`, `retries: 0` locally |
-| Playwright data | specs | each worker signs in with its own seed account (`<plan>` + worker index, see `architecture.md`) or creates what it needs; no spec depends on another's rows |
+| Playwright data | specs | a spec that only reads signs in with the plan's seed account; a spec that writes uses the numbered account of its worker (`pro`, `pro2`, `pro3`, `pro4`: the seed creates one per plan up to the Playwright worker cap, see `architecture.md`) or creates what it needs; no spec depends on another's rows |
 | Measurer | script | runs after the e2e gate, never during it: it reads timings |
 
 Classes or specs that cannot run concurrently by nature (a migration test, a
