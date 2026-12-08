@@ -33,7 +33,7 @@ which setting reads which.
 | variable | means | typical reader |
 | --- | --- | --- |
 | `ATELIER_GRADLE_FORKS` | heavy processes at once, each with its own database or schema (1 to 1.5 GB each) | Gradle test forks, pytest-xdist or Django `--parallel`, paratest processes, `dotnet test` assemblies |
-| `ATELIER_JUNIT_PARALLELISM` | threads inside one process, sharing its memory | JUnit Jupiter parallelism (JUnit 5 and 6), `cargo test --test-threads`, xUnit max threads |
+| `ATELIER_JUNIT_PARALLELISM` | threads inside one process, sharing its memory | JUnit Jupiter parallelism (JUnit 5 and 6) and Cucumber `fixed.parallelism`, `cargo test --test-threads`, xUnit max threads |
 | `ATELIER_VITEST_WORKERS` | light workers for unit tests of the web (one core each, little memory) | Vitest, Jest |
 | `ATELIER_PLAYWRIGHT_WORKERS` | browsers at once, each 0.5 to 1 GB plus the browser | Playwright, Cypress |
 

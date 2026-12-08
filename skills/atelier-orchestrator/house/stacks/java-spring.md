@@ -160,8 +160,8 @@ The shared layering is in `quality-bar.md`; here is the Java shape of it.
   `build.gradle.kts` in `tasks.test`:
   `maxParallelForks = (System.getenv("ATELIER_GRADLE_FORKS") ?: "1").toInt()`
   and `systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", System.getenv("ATELIER_JUNIT_PARALLELISM") ?: "2")`,
-  plus `systemProperty("cucumber.execution.parallel.config.fixed.parallelism", System.getenv("ATELIER_CUCUMBER_PARALLELISM") ?: "2")`
-  (Jupiter's key does not limit Cucumber):
+  plus `systemProperty("cucumber.execution.parallel.config.fixed.parallelism", System.getenv("ATELIER_JUNIT_PARALLELISM") ?: "2")`
+  (same budget, Jupiter's key does not limit Cucumber):
   `junit-platform.properties` is a plain properties file and does not expand
   environment variables. The static part of `junit-platform.properties`:
   `junit.jupiter.execution.parallel.enabled=true`,
