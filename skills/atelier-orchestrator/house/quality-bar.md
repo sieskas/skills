@@ -43,6 +43,16 @@ commit, with the reason written in `STATE.md`.
 - Tests pass on every platform the team and the CI use: no assertion on
   line endings, path separators, locale or time zone.
 - Core rule packages keep a mutation score of 60 % or more.
+- Four layers, each with its own tool named in the stack file
+  (`stacks/`): **unit** (no framework, fakes behind the ports; the bulk),
+  **integration in Gherkin** (Cucumber or its equivalent, one `.feature`
+  per user-facing feature in the words of the product, against the real
+  database in a container and the real HTTP stack), **external HTTP
+  adapters** tested against a real stub server (WireMock or the stack's
+  equivalent, never a mock of the HTTP client; the business logic uses the
+  fake adapter behind the port instead), and **load** (k6 in TypeScript
+  everywhere, Gatling Kotlin DSL on the JVM) on the critical endpoints
+  before the bar and against staging before a release.
 - Suites run in parallel within the session's budget, and every test is
   isolated enough to do so (`test-speed.md`). A test that only passes alone
   is a bug.

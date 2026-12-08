@@ -55,7 +55,10 @@ branch on its own ports.
   What must not leave the system is not readable by that role.
 - **External systems are ports.** Each has an interface and a synthetic
   local adapter, so the product runs and is tested without the real system.
-  Synthetic data is labelled as such on every screen that shows it.
+  Synthetic data is labelled as such on every screen that shows it. The
+  real adapter is tested apart, against a stub HTTP server (WireMock or the
+  stack's equivalent, `quality-bar.md` Tests), never by mocking the HTTP
+  client.
 - **Time comes from one injected clock.** Nothing calls the system clock
   directly, so tests can set the date.
 - **Secrets stay in `.env`**, ignored by git; `.env.example` lists the

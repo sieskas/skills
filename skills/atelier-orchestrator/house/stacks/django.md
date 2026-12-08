@@ -93,6 +93,18 @@ invariants and nothing that talks to the outside.
   depends on order is a bug; the printed seed replays a failure.
 - **Protection tests** generated from the resolver: every route, every
   plan, expected status.
+- **Integration in Gherkin**: `pytest-bdd` (a pytest plugin, so the
+  pytest-django and Testcontainers fixtures apply); `behave` has its own
+  runner, no pytest fixtures, and no release since 2025.
+- **External HTTP** (a weather API): the business code uses the fake
+  adapter behind the port; the real adapter is tested against
+  `pytest-httpserver` (a real local HTTP server whose URL is injected in
+  the settings). `respx` (httpx) or `responses` (requests) patch the
+  client and are accepted for a quick contract check, not as the adapter's
+  test. WireMock in a container when mappings are shared with another
+  language.
+- **Load**: k6 in TypeScript, or Locust (Python) when the team prefers to
+  stay in one language; run apart from pytest, headless in CI.
 - **Architecture** by `import-linter`; **mutations** by `mutmut` 3
   (`[tool.mutmut] source_paths`, `pytest_add_cli_args`) on `services.py` of
   the core apps; mutmut has no built-in threshold, the 60 % is computed

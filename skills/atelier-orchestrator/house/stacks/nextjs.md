@@ -83,6 +83,9 @@ ESLint boundaries are the same as `react-vite.md`.
 - **Playwright** against the built app with `output: 'standalone'`, as each
   plan; signed-out specs on the public group check status 200 and no
   hydration error in the console.
+- **Integration in Gherkin**, **MSW** and the front load rule as
+  `react-vite.md`; route handlers and server-rendered pages that carry an
+  API are load-tested with k6 at protocol level against staging.
 - **Parallel budget**: Vitest and Playwright settings as `react-vite.md`.
 
 ## Gates in order

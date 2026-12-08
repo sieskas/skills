@@ -83,6 +83,17 @@ with a Form Request, call an Action, return a Resource.
 - **Pest** feature tests through the HTTP kernel as each plan and as a
   visitor; unit tests on Actions.
 - **Protection tests** from the route list.
+- **Integration in Gherkin**: Behat 4 with a Laravel context that boots the
+  application and the database through `testcontainers/testcontainers`
+  (the laracasts extension is unmaintained; use the `cevinio` fork). No
+  Gherkin for Pest: `pest-plugin-bdd` does not document Pest 4.
+- **External HTTP**: `Http::fake()` intercepts Laravel's `Http` client in
+  process (not real HTTP): fine for the business code. The real adapter,
+  and any third-party SDK on Guzzle, is tested against WireMock in a
+  container (`wiremock/wiremock` image driven by its admin API, URL
+  injected through `config()`).
+- **Load**: k6 in TypeScript; Gatling if the team knows the JVM; JMeter has
+  had no release since early 2024.
 - **Architecture**: Pest `arch()->preset()->laravel()`, `->security()`,
   `->strict()`, plus `expect('App\\Features\\X')->not->toUse(...)` between
   features; Deptrac when the layers need a drawing. **Mutations** with

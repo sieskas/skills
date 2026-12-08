@@ -86,6 +86,16 @@ for registration. ArchUnitNET checks what a project reference cannot
   `WebApplicationFactory` and a Testcontainers Postgres per test class,
   as each plan and as a visitor.
 - **Protection tests** over `EndpointDataSource`.
+- **Integration in Gherkin**: Reqnroll (the maintained successor of
+  SpecFlow, discontinued in 2024), generating xUnit tests; a
+  `[BeforeTestRun]` hook starts `WebApplicationFactory` and the
+  Testcontainers Postgres.
+- **External HTTP**: the real adapter is tested against WireMock.Net (in
+  process but on a real port; `WireMock.Net.Testcontainers` when a
+  container is wanted), its URL overriding the configuration of the
+  factory. Never a mocked `HttpClient` handler for the adapter's own test.
+- **Load**: k6 in TypeScript. NBomber is free for personal use only
+  (Business licence for a company); Gatling if the team knows the JVM.
 - **ArchUnitNET** in the gate; **Stryker.NET** (`thresholds.break: 60` in
   `stryker-config.json`; its MTP runner is still preview) on `Domain` and
   `Application`, on the slice's final commit.

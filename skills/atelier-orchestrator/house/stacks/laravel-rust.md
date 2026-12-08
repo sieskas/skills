@@ -118,6 +118,15 @@ version: the house rules are added to them, never against them.
   visitor.
 - **Protection tests** over `route:list --json -v` and the inputs'
   authorizations.
+- **Integration in Gherkin**: the `cucumber` crate (cucumber-rs), a
+  `[[test]]` with `harness = false` and `World::run()` under tokio, the
+  database from `testcontainers-rs`.
+- **External HTTP**: the real adapter is tested against the `wiremock`
+  crate (`MockServer::start().await` per test, URL injected in the config);
+  `httpmock` is the faster-moving alternative. The business code uses the
+  fake adapter behind the port.
+- **Load**: k6 in TypeScript; Goose when the team wants everything in Rust
+  (active again since late 2026).
 - **Mutations** with `cargo-mutants` on the actions of the core features,
   60 % caught or more, on the slice's final commit.
 - **Parallel budget** (`test-speed.md`): `cargo nextest run --test-threads

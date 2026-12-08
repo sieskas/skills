@@ -80,6 +80,14 @@ feature's components.
 - **Playwright** for what a reader sees: one spec per page's main task, as
   each plan, at desktop and phone; one sign-in helper that takes the plan's
   name and reuses storage state per worker.
+- **Integration in Gherkin**: `playwright-bdd` generates Playwright specs
+  from the `.feature` files (fixtures, parallelism and traces kept); plain
+  Cucumber.js needs Playwright wired by hand.
+- **External HTTP** in the browser and in Node: MSW (`setupWorker` /
+  `setupServer`), a real interception at the network edge; never a mocked
+  fetch wrapper.
+- **Load**: none on the front itself. k6's browser module measures a few
+  journeys (Web Vitals) on staging, it does not generate load.
 - **Architecture** by ESLint boundaries and `tsc --noEmit`.
 - **Parallel budget** (`test-speed.md`): `vitest.config.ts` `pool:
   'threads'`, `maxWorkers: Number(process.env.ATELIER_VITEST_WORKERS ?? 1)`,
