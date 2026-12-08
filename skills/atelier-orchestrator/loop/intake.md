@@ -37,8 +37,12 @@ say which default you took.
    another from `house/stacks/` (Next.js, Django, Laravel, Rust, ASP.NET
    Core; SQLite or MongoDB)? If none fits, why, and the stack file is
    written before the first brief.
-10. Any rule stricter than the house (no comments, a licence, a naming rule,
-   a persistence rule)?
+10. Any rule stricter than the house (a licence, a naming rule, a
+   persistence rule)? Two rules are already the house's and are not asked:
+   all code in English, and no comment in code (git, the ADRs and the
+   Markdown documents are the only documentation). Say them back to the
+   owner at intake so the documents' language, which is theirs to choose,
+   is not confused with the code's.
 
 ## Quality bar
 

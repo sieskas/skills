@@ -162,6 +162,12 @@ at intake and write it in `STATE.md`.
    decides goes in the project's `.claude/settings.json`, not only in
    prose: deny rules (push, reading `.env`) and hooks (a gate before a
    session says done). `CLAUDE.md` is advice; settings are enforced.
+   Two rules go into `CLAUDE.md` word for word and into the first brief:
+   all code in English (identifiers, stored values, URL segments, tests,
+   scenarios, commit messages) and no comment in code, the code being
+   documented by git, the ADRs and the Markdown documents only. The base
+   slice ships the lint rule that refuses a comment; a base delivered with
+   values in another language costs a rename pass across every slice.
 3. **Profile the machine.** Run `tools/machine-profile` with the number of
    builders and judges you will run at once; paste the block in `STATE.md`.
    It gives each builder its share of cores and memory and the per-tool

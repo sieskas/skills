@@ -23,10 +23,17 @@ commit, with the reason written in `STATE.md`.
 ## Code
 
 - The change fits the architecture rules without an exception added for it.
-- Names say what things are in the product's vocabulary. One word per
-  concept, the same in code, API, screen and docs.
-- No dead code, no commented-out code, no "temporary" flag without an owner.
-- A function does one thing at one level. Extract before you comment.
+- Names say what things are in the product's vocabulary, in English. One
+  word per concept, the same in code, API and docs; the screen shows its
+  translation.
+- All code is in English and carries no comment (`architecture.md`,
+  "Decisions"): a French status value, a localised URL segment written in
+  the route tree or a scenario in the owner's language is a defect, and so
+  is a comment. Git, the ADRs and the Markdown documents are the only
+  documentation.
+- No dead code, no "temporary" flag without an owner.
+- A function does one thing at one level. Where a comment seems needed,
+  extract and name instead.
 - Errors are handled where something can be done about them, logged once,
   with the identifiers needed to find the case.
 - No value that belongs in the database or the theme is hardcoded.

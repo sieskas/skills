@@ -53,8 +53,12 @@ to the owner, and keep working on what does not depend on it.
   settings, a screen (`docs/house/`).
 - **Stay in your files.** If the slice needs a change in a file another
   slice owns, write it in `STATE.md` and tell the orchestrator; do not edit.
-- **Decisions get an ADR in the same commit.** No comment in code where the
-  project forbids them.
+- **Decisions get an ADR in the same commit.** No comment in code, ever:
+  git, the ADRs and the Markdown documents are the only documentation.
+- **All code in English**: identifiers, file names, stored values, URL
+  segments, test names, Gherkin scenarios, commit messages. Text for people
+  goes in the translation files only. If the base you start from has a
+  value in another language, report it; do not copy the habit.
 - **Keep the first load light.** New pages go in the route table as lazy
   imports. If the build goes over the ceiling, move code out of the first
   load. Never raise the ceiling.

@@ -169,6 +169,14 @@ CLAUDE.md       durable rules, commands, stack; short
 
 - A structural choice gets an ADR in the same change: what was decided, the
   options considered, the consequences.
-- **No comments in source code** when the project says so; the why lives in
-  the ADR. Otherwise comment the why, never the what.
+- **No comments in source code**, ever. The code is documented by three
+  things only: git (commit messages), the ADRs, and the Markdown documents
+  under `docs/`. The why of a choice lives in its ADR. A lint rule refuses a
+  comment, so the rule does not depend on anyone remembering it.
+- **All code is in English**: identifiers, file and folder names, stored
+  values (enum members, statuses, plan ids), URL segments, test names,
+  Gherkin scenarios and their steps, log events, commit messages. Text meant
+  for people lives only in the translation files, in every language the
+  product ships. Documents for the owner may be in the owner's language;
+  ADRs are in English.
 - A changed decision is a new ADR that supersedes the old one.

@@ -164,7 +164,10 @@ whom, with which input?
   readers, a migration that loses data, a secret in the diff, a write that
   two concurrent requests or one retry can duplicate, an external call
   without timeout or breaker.
-- Then the house rules a test does not already enforce.
+- Then the house rules a test does not already enforce. Two are checked on
+  every diff: a comment in source code, and anything not in English that is
+  code (an identifier, a file name, a stored value, a URL segment, a test
+  name, a scenario). Each is a finding, with the file and the line.
 - No style remarks, no praise, no "consider". An empty report is a valid
   result.
 
