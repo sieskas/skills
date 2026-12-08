@@ -43,11 +43,13 @@ const out = args.out ?? 'measure-out';
 const ready = args.ready;
 const headerSelector = args.header ?? 'header';
 const blockSelector = args.blocks ?? 'h1,h2,h3,section,article,table,figure,[data-block]';
-const limits = { cls: 0.1, empty: 0.35, tap: 44 };
+// CLS is "good" up to 0.1 included (web.dev). Taps: 24 px is the WCAG 2.2
+// AA minimum (2.5.8), 44 px the size the house asks for (2.5.5, AAA).
+const limits = { cls: 0.1, empty: 0.35, tap: 44, tapMinimum: 24 };
 
 mkdirSync(out, { recursive: true });
 
-const inPage = ({ headerSelector, blockSelector, tapMin }) => {
+const inPage = ({ headerSelector, blockSelector, tapMin, tapMinimum }) => {
   const header = document.querySelector(headerSelector);
   const headerStyle = header ? getComputedStyle(header).position : '';
   const headerHeight = header && (headerStyle === 'sticky' || headerStyle === 'fixed')
@@ -118,13 +120,17 @@ const inPage = ({ headerSelector, blockSelector, tapMin }) => {
   }
 
   const smallTargets = [];
+  const tinyTargets = [];
   if (window.innerWidth < 768) {
     for (const element of document.querySelectorAll('a[href],button,input,select,textarea,[role="button"],[role="tab"],[role="menuitem"]')) {
       if (!visible(element)) continue;
       const rect = element.getBoundingClientRect();
       const inline = element.tagName === 'A' && getComputedStyle(element).display === 'inline';
       if (!inline && (rect.width < tapMin || rect.height < tapMin)) {
-        smallTargets.push(`${label(element)} ${Math.round(rect.width)}×${Math.round(rect.height)}`);
+        const target = `${label(element)} ${Math.round(rect.width)}×${Math.round(rect.height)}`;
+        smallTargets.push(target);
+        // Under 24 px: an AA failure unless spaced (24 px circle) or essential; the judge checks.
+        if (rect.width < tapMinimum || rect.height < tapMinimum) tinyTargets.push(target);
       }
     }
   }
@@ -136,6 +142,7 @@ const inPage = ({ headerSelector, blockSelector, tapMin }) => {
     screens,
     cut,
     smallTargets,
+    tinyTargets,
   };
 };
 
@@ -149,10 +156,25 @@ for (const route of routes) {
       storageState: route.storage || undefined,
       reducedMotion: 'reduce',
     });
+    // CLS as web.dev defines it: the largest session window (shifts less than
+    // 1 s apart, 5 s at most), not the sum of every shift.
     await context.addInitScript(() => {
       window.__cls = 0;
+      let windowValue = 0;
+      let first = 0;
+      let last = 0;
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls += entry.value;
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          if (windowValue && entry.startTime - last < 1000 && entry.startTime - first < 5000) {
+            windowValue += entry.value;
+          } else {
+            windowValue = entry.value;
+            first = entry.startTime;
+          }
+          last = entry.startTime;
+          window.__cls = Math.max(window.__cls, windowValue);
+        }
       }).observe({ type: 'layout-shift', buffered: true });
     });
     const page = await context.newPage();
@@ -166,14 +188,20 @@ for (const route of routes) {
     const entry = { route: route.name, path: route.path, viewport: `${viewport.width}x${viewport.height}` };
     try {
       await page.goto(base + route.path, { waitUntil: 'load' });
-      if (ready) await page.waitForSelector(ready, { state: 'attached', timeout: 15000 });
-      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+      // The ready marker is the readiness signal. 'networkidle' is discouraged
+      // by Playwright and never fires on a page that polls: fallback only.
+      if (ready) await page.locator(ready).first().waitFor({ state: 'attached', timeout: 15000 });
+      else await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+      // A fixed settle time on purpose: late shifts must have a chance to happen.
       await page.waitForTimeout(600);
-      const measured = await page.evaluate(inPage, { headerSelector, blockSelector, tapMin: limits.tap });
+      const measured = await page.evaluate(inPage, { headerSelector, blockSelector, tapMin: limits.tap, tapMinimum: limits.tapMinimum });
       const cls = Number((await page.evaluate(() => window.__cls)).toFixed(4));
-      const pixels = await page.screenshot({ type: 'png' });
+      // Same options for both shots: no caret, finished animations, CSS pixels,
+      // so two identical screens give identical bytes.
+      const shot = { animations: 'disabled', caret: 'hide', scale: 'css' };
+      const pixels = await page.screenshot({ ...shot, type: 'png' });
       const hash = createHash('sha1').update(pixels).digest('hex');
-      await page.screenshot({ path: join(out, `${id}.jpg`), type: 'jpeg', quality: 60 });
+      await page.screenshot({ ...shot, path: join(out, `${id}.jpg`), type: 'jpeg', quality: 60 });
       Object.assign(entry, measured, {
         cls,
         consoleErrors,
@@ -196,8 +224,8 @@ writeFileSync(join(out, 'measure.json'), JSON.stringify({ base, limits, results 
 let hardFailures = 0;
 const flagged = new Set();
 const unchanged = new Set();
-console.log('route | viewport | overflow | CLS | worst empty | cut | small taps | console | same as previous');
-console.log('--- | --- | --- | --- | --- | --- | --- | --- | ---');
+console.log('route | viewport | overflow | CLS | worst empty | cut | taps <44 | taps <24 | console | same as previous');
+console.log('--- | --- | --- | --- | --- | --- | --- | --- | --- | ---');
 for (const entry of results) {
   if (entry.error) {
     hardFailures += 1;
@@ -205,13 +233,13 @@ for (const entry of results) {
     console.log(`${entry.route} | ${entry.viewport} | ERROR ${entry.error}`);
     continue;
   }
-  const hard = entry.overflow || entry.cls >= limits.cls || entry.consoleErrors.length > 0;
+  const hard = entry.overflow || entry.cls > limits.cls || entry.consoleErrors.length > 0;
   const soft = entry.worstEmpty > limits.empty || entry.cut.length > 0 || entry.smallTargets.length > 0;
   if (hard) hardFailures += 1;
   if (hard || soft) flagged.add(entry.route);
   if (entry.unchanged) unchanged.add(entry.route);
   console.log(
-    `${entry.route} | ${entry.viewport} | ${entry.overflow ? 'YES' : 'no'} | ${entry.cls} | ${Math.round(entry.worstEmpty * 100)} % | ${entry.cut.length} | ${entry.smallTargets.length} | ${entry.consoleErrors.length} | ${entry.unchanged === undefined ? '-' : entry.unchanged ? 'YES' : 'no'}`,
+    `${entry.route} | ${entry.viewport} | ${entry.overflow ? 'YES' : 'no'} | ${entry.cls} | ${Math.round(entry.worstEmpty * 100)} % | ${entry.cut.length} | ${entry.smallTargets.length} | ${entry.tinyTargets.length} | ${entry.consoleErrors.length} | ${entry.unchanged === undefined ? '-' : entry.unchanged ? 'YES' : 'no'}`,
   );
 }
 console.log(`\nFlagged routes: ${[...flagged].join(', ') || 'none'}`);

@@ -141,4 +141,7 @@ test. It is fixed, never serialised or retried into green
 A plan with a rolling usage window stops every agent at once when it is
 spent. Plan heavy rounds at the start of a window, keep the resume point on
 disk, and when a window ends mid-round let the running evaluation finish
-rather than discarding half of it.
+rather than discarding half of it. Subscription plans also have a weekly
+cap that stops everything until it resets, whatever is left in the current
+window: check it at intake (`/usage` in Claude Code) and size the batch to
+it, not only to the day.

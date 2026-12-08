@@ -88,7 +88,7 @@ Budget per builder: $cores_per cores, $ram_per GB
 | tool | setting | value |
 | --- | --- | --- |
 | Gradle | maxParallelForks / org.gradle.workers.max | $gradle_forks |
-| JUnit 5 | junit.jupiter.execution.parallel.config.fixed.parallelism | $junit_parallelism |
+| JUnit Jupiter (5, 6) | junit.jupiter.execution.parallel.config.fixed.parallelism | $junit_parallelism |
 | Vitest | maxWorkers | $vitest_workers |
 | Playwright | workers | $playwright_workers |
 EOF

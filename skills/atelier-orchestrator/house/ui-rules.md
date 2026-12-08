@@ -61,7 +61,9 @@ accept.
 - The phone gets the same information and actions as the desktop,
   reorganised, not removed.
 - Tap targets of 44 px, body text of 16 px on phone, nothing that only works
-  on hover.
+  on hover. 44 px is WCAG 2.2's enhanced level (2.5.5); 24 px with spacing
+  is the legal minimum (2.5.8), so anything under 24 px is a defect of
+  severity 3, not a matter of finish.
 - The header is one line. What does not fit goes under "More"; the account
   lives in one menu.
 

@@ -128,7 +128,10 @@ at intake and write it in `STATE.md`.
    `tools/machine-profile.*` into its `tools/`, and write the project's
    `CLAUDE.md` from them: the non-negotiable rules, the build and test
    commands, the stack, the test budget. Builders and evaluators read the
-   project's copy, not this skill.
+   project's copy, not this skill. What must hold whatever an agent
+   decides goes in the project's `.claude/settings.json`, not only in
+   prose: deny rules (push, reading `.env`) and hooks (a gate before a
+   session says done). `CLAUDE.md` is advice; settings are enforced.
 3. **Profile the machine.** Run `tools/machine-profile` with the number of
    builders and judges you will run at once; paste the block in `STATE.md`.
    It gives each builder its share of cores and memory and the per-tool

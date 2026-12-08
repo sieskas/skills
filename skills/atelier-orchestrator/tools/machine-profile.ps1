@@ -89,7 +89,13 @@ Budget per builder: $coresPer cores, $ramPer GB
 | tool | setting | value |
 | --- | --- | --- |
 | Gradle | maxParallelForks / org.gradle.workers.max | $gradleForks |
-| JUnit 5 | junit.jupiter.execution.parallel.config.fixed.parallelism | $junitParallelism |
+| JUnit Jupiter (5, 6) | junit.jupiter.execution.parallel.config.fixed.parallelism | $junitParallelism |
 | Vitest | maxWorkers | $vitestWorkers |
 | Playwright | workers | $playwrightWorkers |
 "@
+
+if ($coresAvail -lt 2 * $Builders -or $ramAvail -lt 2 * $Builders) {
+  ''
+  "Warning: $Builders builder(s) and $Judges judge(s) leave under 2 cores or 2 GB per builder."
+  'Tests will not run in parallel. Run fewer sessions at once, or queue the judges.'
+}

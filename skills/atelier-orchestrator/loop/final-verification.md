@@ -53,8 +53,10 @@ Tests cover this; check it anyway, with requests, not only with the screen:
 
 On the built application, cold load, compared with the commit the batch
 started from: first-load weight, time to the ready marker, layout shift,
-requests before readable. A regression is reported even when it is under
-the budget.
+requests before readable, and the slowest response to an action of each
+page's main task (the interaction-to-next-paint idea; 200 ms or less is
+good). A lab run has no real users, so these are comparisons, not field
+Core Web Vitals. A regression is reported even when it is under the budget.
 
 ## 6. The report
 

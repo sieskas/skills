@@ -46,8 +46,10 @@ which.
 
 ## Measurer
 
-Runs `scripts/measure.mjs` (Playwright; run it from a folder where
-`playwright` is installed):
+Runs `scripts/measure.mjs` (Playwright, Node 22 or later; run it from a
+folder where `playwright` is installed). Always pass `--ready`: without a
+ready marker the script falls back on `networkidle`, which Playwright
+discourages and which never settles on a page that polls.
 
 ```bash
 node measure.mjs --base http://localhost:4300 --routes routes.json \
@@ -63,10 +65,13 @@ logins: one account per plan, login and password equal to the plan's name
 in the project's `docs/house/architecture.md`.
 
 For each route and viewport it records: horizontal overflow, cumulative
-layout shift, console errors, the empty share of each screen, the blocks cut
-by a screen edge, tap targets under 44 px on narrow viewports, and one JPEG
-of the first screen. It prints a table and exits non-zero when a hard limit
-is broken (overflow, CLS at 0.1 or more, a console error).
+layout shift (largest session window, as web.dev computes it), console
+errors, the empty share of each screen, the blocks cut by a screen edge, tap
+targets under 44 px on narrow viewports and, among them, those under 24 px
+(the WCAG 2.2 AA minimum), and one JPEG of the first screen. It prints a
+table and exits non-zero when a hard limit is broken (overflow, CLS above
+0.1, a console error). A target under 24 px fails AA unless it has room
+around it; the judge checks that exception, the script cannot.
 
 With `--previous out/round-1` it also compares each screenshot with the
 previous round's, pixel for pixel, and marks the pairs that are identical.
@@ -104,10 +109,14 @@ the orchestrator's answer if it asks you to rescore.
 2. Play each persona of the grid on each page: do the page's main task, use
    the keyboard, change language, go back.
 3. Take a screenshot only as evidence for a score or a defect. Forty images
-   in a round is plenty; keep them at 1× and JPEG.
-4. Score each judged criterion 0 to 10 per page and plan, with one line of
-   evidence. Use the anchors of the grid.
-5. List defects with a severity (0 to 4, Nielsen Norman Group), worst first.
+   in a round is plenty; keep them at 1× and JPEG. Read text, labels and
+   states from the accessibility tree, not from the image: a screenshot
+   misreads small text and cannot show a missing label.
+4. Score each judged criterion 0 to 10 per page and plan. Write the line of
+   evidence first, then the score, and name the grid anchor it matches: a
+   score written before its evidence drifts toward a first impression.
+5. List defects with a severity (0 to 4, Nielsen Norman Group: how often,
+   how hard to get past, whether it comes back), worst first.
 6. Name the one moment that made you stop on each page, or say there is
    none.
 7. Say what you could not test.
@@ -131,7 +140,9 @@ a page judge scores. You look for what only shows across pages:
 - a plan's rule applied on one page and forgotten on another.
 
 Report each difference with the two pages, the two screenshots and a
-severity. No per-page scores.
+severity. No per-page scores. When you weigh which of two versions is
+right, look at them in both orders: a model favours the first one it saw,
+and a preference that flips with the order is not a finding.
 
 ## Reader
 
@@ -158,7 +169,10 @@ whom, with which input?
 ## Performance
 
 Measure on the built application, not the dev server: weight of the first
-load against the ceiling, time to the ready marker on a cold load,
-layout shift, and the number of requests before the page is readable.
-Compare with the previous round's numbers and report only regressions and
-budget breaches.
+load against the ceiling, time to the ready marker and largest contentful
+paint on a cold load (good: 2.5 s or less), layout shift, total blocking
+time as the lab stand-in for INP (aim under 200 ms; INP itself needs real
+interactions), and the number of requests before the page is readable.
+Use the same throttling profile every round (CPU and network, written in
+the report), or the rounds cannot be compared. Compare with the previous
+round's numbers and report only regressions and budget breaches.

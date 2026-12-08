@@ -59,7 +59,8 @@ branch on its own ports.
 - **Time comes from one injected clock.** Nothing calls the system clock
   directly, so tests can set the date.
 - **Secrets stay in `.env`**, ignored by git; `.env.example` lists the
-  names.
+  names. Agents work from `.env.example`: the project's settings deny them
+  reading `.env`, through the file tools and the shell alike.
 - **Shortcut logins per plan and role exist only on local hosts**, behind a
   flag that is off by default. See "Local seed" below.
 

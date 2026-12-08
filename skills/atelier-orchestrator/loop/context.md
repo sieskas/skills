@@ -27,8 +27,9 @@ into each one, when a session is renewed, and what it leaves behind.
 
 ## When a session is renewed
 
-Compaction forced by a full window loses detail by design: it summarises
-everything with equal care, including what mattered. Renew on purpose
+Compaction forced by a full window loses detail by design: it happens when
+the window is full, not when the work is at a boundary, and it chooses what
+to keep without knowing what the next step needs. Renew on purpose
 instead, at a boundary where the work is written down:
 
 | session | renew when | boundary |

@@ -83,6 +83,9 @@ A judge per page sees more, but two judges do not score alike by default.
   five judged cells with their screenshots and ask for their own score. A
   judge that agrees with itself is not thereby right; where the owner
   differs by 2 or more, add that case to the grid's anchors as an example.
+  Pick the cells where it matters: scores at the bar, and cells where two
+  judges disagreed. Model judges lean lenient, and lean toward work like
+  their own; a judge of the same model as the builder is the case to watch.
 - Re-run the calibration page whenever the judge's model changes. A new
   model is a new instrument.
 
@@ -120,7 +123,9 @@ A loop that only leaves a score has taught nothing. Before closing it:
 ## Severity
 
 Nielsen Norman Group scale. 0 not a problem, 1 cosmetic, 2 minor, 3 major,
-4 must be fixed before anyone outside sees it. A defect names the page, the
+4 must be fixed before anyone outside sees it. Severity weighs how often the
+problem is met, how much it costs the reader, and whether they can get
+past it once they know. A defect names the page, the
 tier, the viewport, the screenshot and what exactly is cut, empty, hidden or
 wrong. "Looks dated" is not a defect.
 

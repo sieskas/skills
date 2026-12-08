@@ -98,7 +98,8 @@ gate run.
 
 - Worst severity first. For each defect: reproduce it at the page, plan and
   viewport named, fix the cause, add the test or the measurement that would
-  have caught it.
+  have caught it. Run that test once on the code before the fix and see it
+  fail: a test that passes either way proves nothing.
 - A defect caused by how much a page holds is not yours to solve with
   layout. Write the numbers in `STATE.md` and report it as a content
   decision.

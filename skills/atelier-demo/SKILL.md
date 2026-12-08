@@ -58,7 +58,8 @@ A Playwright script, run headed, one per story:
   pauses, so the same script verifies in seconds and presents in minutes.
 - A banner fixed at the bottom of the page states each step in the
   audience's language: what is being done and where to look. Navigation
-  removes it; put it back after each page change.
+  removes it, so install it with `context.addInitScript` (it comes back on
+  every page by itself) and only change its text at each step.
 - Outline the element being discussed and scroll it to the centre before
   talking about it.
 - Type like a person in the fields the audience should watch fill.
@@ -67,7 +68,11 @@ A Playwright script, run headed, one per story:
 - The last step leaves the window open for half a minute.
 
 Develop it headless at a fast pace until it passes three times in a row,
-then play it headed.
+then play it headed. Wait on what the audience will see (a locator, an
+`expect`), never on `networkidle`. Record one rehearsal at presenting pace
+with `recordVideo`: that file is the fallback "recorded run" of `DEMO.md`.
+Keep a trace (`context.tracing`, or `trace: 'retain-on-failure'` under the
+test runner) so a failed run can be read afterwards instead of replayed.
 
 ## Playing it
 

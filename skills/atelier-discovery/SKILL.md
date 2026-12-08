@@ -35,6 +35,10 @@ the orchestrator or by you directly; each writes its own file under
 - **Separate what was read from what was inferred.** Two columns if needed.
 - **Nothing confidential leaves.** Do not put the product's name, the
   employer's name or unreleased details in a search query or an outside tool.
+- **Read in the open.** Public pages, docs and help centres only. No fake
+  account, no false identity, no paywall or bot check bypassed: those cross
+  from research into espionage and breach the site's terms. A free sign-up
+  needs the owner's yes, in their own name, terms read first.
 - **Other AIs check conclusions, not gather them.** Use `cross-ai-check` at
   the end, on the findings that drive a decision.
 
@@ -61,7 +65,8 @@ Run in order when they apply; each builds on the previous one's document.
 | `competitive-landscape` | competitors, first-year prices, feature matrix, positioning angles |
 | `review-mining` | what customers hate, miss and cannot solve, here and at competitors |
 
-No existing product: skip `offer-inventory`. Do not rewrite what these
+No existing product: skip `offer-inventory` and give `competitive-landscape`
+the idea from Step 0 as the offer to compare. Do not rewrite what these
 skills produce; link to it.
 
 ## Step 2: how competitors gate access
@@ -75,7 +80,9 @@ For each competitor, read from its public pages:
 | What does an anonymous visitor see? | real data, a sample, a screenshot, nothing |
 | What does a free account get? | scope, history, freshness, limits |
 | What is paid, and how is it marked? | feature, plan, badge or wall |
-| How does one subscribe? | self-serve card, trial, demo call, quote |
+| What is the unit of price? | seat, usage, credits, outcome, flat; overage rules |
+| How are AI features charged? | included, add-on, credits, not offered |
+| How does one subscribe? | self-serve card, trial, reverse trial, demo, quote |
 | Delivery | app, export, API, alerts, how fresh |
 | Proof | methodology published, sample, sources, who is behind it |
 
@@ -86,8 +93,15 @@ opening), and what everybody does badly.
 
 Three buyer types at most. For each: the job they hire the product for,
 what they use today and what it costs them, what would make them subscribe,
-what would make them leave, what is missing. Score "would pay" 0 to 10 with
-the reason.
+what would make them leave, what is missing. Score "would pay" 0 to 10 from
+evidence of what they already spend and do, never from what someone says
+they would do: stated intent overstates payment.
+
+Desk research gives hypotheses, not buyers. This skill contacts no one, so
+hand the owner an interview plan: five people per buyer type, each telling
+the last time they did the job, with what, at what cost; past behaviour,
+not opinions of the idea. A price survey (Van Westendorp, Gabor-Granger)
+gives a range of stated prices, ignores competitors, replaces no payment.
 
 These three become the personas of every evaluation grid later. Write them
 so a judge can play them: a role, a goal, a first question.
@@ -102,42 +116,63 @@ so a judge can play them: a role, a goal, a first question.
   and their limits. Say plainly when no public source replaces a private one.
 - What is real and what is synthetic in the first version, and how the
   screen will say so.
+- For customer data: whether the product is controller or processor, the
+  data processing agreement it will need, and the subprocessors, AI model
+  providers first, with where they store data and whether they train on it.
+- Where data goes. Leaving the EU needs a transfer basis under GDPR; leaving
+  Quebec needs a privacy impact assessment and a written agreement first
+  (Law 25). Data from connected devices sold in the EU falls under the Data
+  Act. Name the rule, do not interpret it: interpretation is Step 6.
 
 ## Step 5: plans and price
 
 Propose, do not decide:
 
+- The unit of price first: what grows with the buyer's value (seat, usage,
+  credits, outcome). Base fee plus usage, now common, fits uneven usage.
 - Three plans at most: what a visitor sees, what free gives, what paid adds.
   Free must be real and complete on something; paid must be visibly more.
+  Say why free, a trial or a reverse trial (full access, then back to free).
 - For each paid plan, a price with its reasoning: competitors' first-year
   cost for a comparable scope, the buyer's current spend, the cost to serve.
   Give a recommended figure, a floor and a ceiling.
+- Cost to serve includes what varies with use: AI inference, third-party
+  data, storage. Size it for the heaviest likely user, not the average:
+  margins on AI features run far below classic SaaS. Nothing with a
+  variable cost is "unlimited"; give it a limit or a credit.
 - One alternative worth testing (a regional offer, an introductory year, a
   usage-based tier) and what it would prove.
 - What a plan may never contain for legal or contractual reasons.
 
 A price is a hypothesis until someone has paid it. Say what would confirm
-or refute it.
+or refute it: a paid pilot, a pre-order or a signed letter of intent weigh
+more than any survey.
 
 ## Step 6: risks and permissions
 
 Ownership of the work; rights on the data; privacy; claims the product
 makes that it must be able to prove; anything that needs a lawyer or a
-manager's yes before it is shown outside. One line each: the risk, who
-clears it, whether it blocks building or only publishing.
+manager's yes before it is shown outside. If the product uses AI facing EU
+users: the AI Act's transparency duties (say when people deal with an AI or
+see generated content) apply since August 2026; a high-risk use (hiring,
+credit, education, among others) adds obligations from December 2027. One
+line each: the risk, who clears it, whether it blocks building or only
+publishing.
 
 ## Step 7: the decision brief
 
 `docs/discovery/BRIEF.md`, one page, in the reader's language, for someone
 who has ten minutes:
 
-1. What it is and for whom, in two sentences.
-2. Why now: the opening found in steps 1 and 2.
-3. The plans and the recommended price.
-4. What exists today and what it would take to ship.
-5. The decisions needed, each as a question with a recommendation.
-6. The risks that block.
-7. What was not verified.
+1. The recommendation in one sentence: build, do not build, or test first
+   (and which test). A reader who stops here has the answer.
+2. What it is and for whom, in two sentences.
+3. Why now: the opening found in steps 1 and 2.
+4. The plans and the recommended price.
+5. What exists today and what it would take to ship.
+6. The decisions needed, each as a question with a recommendation.
+7. The risks that block, and what evidence would change the recommendation.
+8. What was not verified.
 
 If slides are wanted, they follow the brief: one idea per slide, the
 decisions on the last one.
