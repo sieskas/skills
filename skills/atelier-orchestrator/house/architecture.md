@@ -47,7 +47,34 @@ cannot do the job.
 - **Secrets stay in `.env`**, ignored by git; `.env.example` lists the
   names.
 - **Shortcut logins per plan and role exist only on local hosts**, behind a
-  flag that is off by default.
+  flag that is off by default. See "Local seed" below.
+
+## Local seed
+
+Every local stack, test run and demo starts from the same seed, so anyone
+can sign in without looking anything up.
+
+- **One account per plan and per role, named after it.** The login is the
+  name of the plan or role, and the password is the login: `free`, `pro`,
+  `custom`, `admin`. Adapt the names to the product's plans.
+- **A second member of the same plan is the name plus 2**: `free2`, `pro2`.
+  It exists to test what two accounts of one plan must not share, and what
+  two members of one organisation do share.
+- **Signed out is the visitor.** No account for it.
+- **The seed is a file in the repository** (a CSV under the backend's
+  resources), loaded at startup when the flag is on. No account is created
+  by hand, and none is hardcoded in a test.
+- **The flag is off by default** and the loader refuses any host that is
+  not local (`localhost`, `127.0.0.1`, `*.localhost`, `*.test`). A test
+  proves the shortcut logins are refused when the flag is off.
+- **Accounts tied to demo data say so.** An account linked to a synthetic
+  organisation shows "Demo data" wherever that data appears.
+- **Never a real person, customer or address** in the seed. E-mails use a
+  reserved domain (`example.com`); mail goes to a local catcher.
+- **Tests and evaluators use the same accounts.** End-to-end specs sign in
+  through one helper that takes the plan's name; the measurer's sign-in
+  states and the demo use them too.
+- Briefs and reports name the account (`pro2`), never a password.
 
 ## Web rules
 

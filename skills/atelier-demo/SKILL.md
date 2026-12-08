@@ -20,8 +20,9 @@ person watches: every step is slow enough to follow, and a demo that
 
 - Its own compose project, its own ports, built from one named commit. It
   is not the branch someone is still working on.
-- Seeded accounts, one per plan and role, with shortcut logins that exist
-  only on local hosts behind a flag. Never a real customer's data; synthetic
+- Seeded accounts, one per plan and role, login and password equal to the
+  plan's name (`free`, `pro`, `custom`, `admin`; `pro2` for a second
+  member), which exist only on local hosts behind a flag. Never a real customer's data; synthetic
   data is labelled on screen.
 - A mail catcher for anything the product sends.
 - A reset script that puts the stack back to its starting state in under a

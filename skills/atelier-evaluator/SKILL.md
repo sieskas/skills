@@ -58,7 +58,9 @@ node measure.mjs --base http://localhost:4300 --routes routes.json \
 `routes.json` is a list of `{ "name", "path", "storage" }`, where `storage`
 is an optional Playwright storage-state file for a signed-in plan. Create
 the storage states once per round by signing in with the local shortcut
-logins.
+logins: one account per plan, login and password equal to the plan's name
+(`free`, `pro`, `custom`, `admin`; `pro2` for a second member), as described
+in the project's `docs/house/architecture.md`.
 
 For each route and viewport it records: horizontal overflow, cumulative
 layout shift, console errors, the empty share of each screen, the blocks cut
