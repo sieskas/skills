@@ -21,9 +21,11 @@ say which default you took.
 6. Which pages or features are in, and which are explicitly out?
 7. What is the one moment that should make a first-time visitor stop?
 8. Does the batch include reports, accounts and settings, the assistant,
-   the public API and MCP server? Each has a recipe (`recipes/`). A SaaS
-   ships the assistant, the API and the MCP server in v1 unless the owner
-   says no here; the answer is written in the brief.
+   the public API and MCP server, custom fields and feature modules, the
+   tenant admin and the vendor's superadmin? Each has a recipe
+   (`recipes/`). A SaaS ships the assistant, the API and the MCP server,
+   the tenant admin with roles and the feature modules in v1 unless the
+   owner says no here; the answer is written in the brief.
 
 ## Stack and house rules
 

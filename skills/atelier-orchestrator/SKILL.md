@@ -198,8 +198,9 @@ at intake and write it in `STATE.md`.
 
 For what comes back in every product, follow the recipes:
 `recipes/landing-page.md`, `recipes/reports.md`,
-`recipes/account-settings.md`, `recipes/public-api-and-mcp.md` and
-`recipes/assistant.md`. For any screen, the rules are in
+`recipes/account-settings.md`, `recipes/public-api-and-mcp.md`,
+`recipes/assistant.md`, `recipes/product-customisation.md` and
+`recipes/tenants-and-roles.md`. For any screen, the rules are in
 `house/ui-rules.md`.
 
 ## What you decide and what you escalate
@@ -268,4 +269,6 @@ Two more rounds of layout work will not make 800 px fit in 700.
 | `recipes/account-settings.md` | the product needs accounts |
 | `recipes/public-api-and-mcp.md` | the product exposes a public API and an MCP server (default for a SaaS) |
 | `recipes/assistant.md` | the product has an in-app assistant (default for a SaaS) |
+| `recipes/product-customisation.md` | custom fields, configurable workflows and events, feature modules the admin switches |
+| `recipes/tenants-and-roles.md` | multi-tenant isolation, the tenant's admin and roles, the vendor's superadmin |
 | `templates.md` | writing a brief, a grid, a state file, an escalation |

@@ -34,7 +34,10 @@ and error state:
 | Language | interface language, a setting of the person, remembered across devices |
 | Communication | language of e-mails, separate from the interface language |
 | Notifications | what the account is told, in the app and by e-mail |
-| Security | password, sessions |
+| Security | password, sessions; support accesses granted to the vendor, with reason and dates (`tenants-and-roles.md`) |
+| Team | users (invite, roles, deactivate) and roles (permission matrix, custom roles), for the tenant's admin (`tenants-and-roles.md`) |
+| Modules | the feature modules, switches with "always on" and "coming soon", bounded by the plan (`product-customisation.md`) |
+| Fields | the custom fields catalogue and the templates' forms (`product-customisation.md`) |
 | API | keys: create, name, revoke, last used; usage against the plan's quota; the MCP server address and how to connect an agent; the user's own AI provider key (`recipes/assistant.md`) |
 | Plan | current plan and what it includes; AI credits remaining and used this month, buy a pack; no price for a paying account |
 | Data | export, delete the account |
