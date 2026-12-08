@@ -3,8 +3,8 @@
 A SaaS built by the atelier exposes what its screens do: a public REST API
 for scripts and integrations, and an MCP server so an agent (Claude,
 ChatGPT, an IDE) can work in the product on behalf of a signed-in user.
-Both are plan features, listed in the plans the discovery proposes, and
-both are in v1 unless the owner says no at intake (Q8). Checked against the
+Both are optional: built only when the owner asks for them at intake
+(Q8), then listed as plan features. Checked against the
 MCP specification 2026-07-28 and current API practice in December 2026.
 
 ## One contract, three doors

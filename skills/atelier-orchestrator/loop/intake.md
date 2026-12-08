@@ -20,12 +20,12 @@ say which default you took.
 
 6. Which pages or features are in, and which are explicitly out?
 7. What is the one moment that should make a first-time visitor stop?
-8. Does the batch include reports, accounts and settings, the assistant,
-   the public API and MCP server, custom fields and feature modules, the
-   tenant admin and the vendor's superadmin? Each has a recipe
-   (`recipes/`). A SaaS ships the assistant, the API and the MCP server,
-   the tenant admin with roles and the feature modules in v1 unless the
-   owner says no here; the answer is written in the brief.
+8. Which optional features does the owner ask for: reports, accounts and
+   settings, the assistant, the public API and MCP server, custom fields
+   and feature modules, the tenant admin, the vendor's superadmin? Each has
+   a recipe (`recipes/`). A recipe applies only when the owner asked for
+   its feature; none is built by default, and the orchestrator does not add
+   one on its own. It may suggest one, once, with its cost.
 
 ## Stack and house rules
 

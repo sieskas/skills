@@ -3,7 +3,7 @@
 A bubble at the bottom right of every signed-in screen. It answers in the
 reader's words, takes them to the screen that holds the answer, and acts
 only through the same tools as the MCP server, with the signed-in user's
-rights. In v1 unless the owner says no at intake (Q8). Practice of December
+rights. Built only when the owner asks for it at intake (Q8). Practice of December
 2026; the house's commercial choices are marked as such.
 
 ## What it does

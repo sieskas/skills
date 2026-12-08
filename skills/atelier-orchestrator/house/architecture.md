@@ -75,13 +75,14 @@ branch on its own ports.
   the interface. Tests force the open state through the library's API and
   provoke it with stubs (5xx in a loop, latency, connection reset). The
   stack file names the library and the house defaults.
-- **Isolation between tenants is the database's job.** Row-level security
+- **When the product is multi-tenant, isolation is the database's job.** Row-level security
   forced on every tenant table, the tenant set per transaction from the
   verified token, composite foreign keys; code tests permissions, never
   role names, re-read on each request (`recipes/tenants-and-roles.md`).
-  What a customer configures (fields, states, modules, rules) is data the
-  core reads through fixed categories, never by the names the customer
-  chose (`recipes/product-customisation.md`).
+  When customers configure the product (fields, states, modules, rules),
+  that is data the core reads through fixed categories, never by the names
+  the customer chose (`recipes/product-customisation.md`). Both apply only
+  to a product that asked for these features.
 - **Heavy work leaves the request.** Anything that handles many items,
   calls an external system per item, builds a report or an export, or
   takes more than a second runs in a job behind a queue, in bounded

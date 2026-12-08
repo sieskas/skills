@@ -26,7 +26,8 @@
 ## Settings
 
 One page with sections, each saved on its own, each with a designed saved
-and error state:
+and error state. A section whose feature the owner did not ask for (API,
+Team, Modules, Fields, AI credits) is not built:
 
 | section | holds |
 | --- | --- |

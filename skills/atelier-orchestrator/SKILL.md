@@ -196,7 +196,9 @@ at intake and write it in `STATE.md`.
     should have known, what rule enters and what rule retires. By hand,
     from the files, with the owner.
 
-For what comes back in every product, follow the recipes:
+Recipes are optional: each one applies only when the owner asked for its
+feature (intake, question 8), never by default. When a feature is asked
+for, follow its recipe:
 `recipes/landing-page.md`, `recipes/reports.md`,
 `recipes/account-settings.md`, `recipes/public-api-and-mcp.md`,
 `recipes/assistant.md`, `recipes/product-customisation.md` and
@@ -267,8 +269,8 @@ Two more rounds of layout work will not make 800 px fit in 700.
 | `recipes/landing-page.md` | the product needs a landing page |
 | `recipes/reports.md` | the product needs reports |
 | `recipes/account-settings.md` | the product needs accounts |
-| `recipes/public-api-and-mcp.md` | the product exposes a public API and an MCP server (default for a SaaS) |
-| `recipes/assistant.md` | the product has an in-app assistant (default for a SaaS) |
+| `recipes/public-api-and-mcp.md` | the product exposes a public API and an MCP server (when the owner asks) |
+| `recipes/assistant.md` | the product has an in-app assistant (when the owner asks) |
 | `recipes/product-customisation.md` | custom fields, configurable workflows and events, feature modules the admin switches |
 | `recipes/tenants-and-roles.md` | multi-tenant isolation, the tenant's admin and roles, the vendor's superadmin |
 | `templates.md` | writing a brief, a grid, a state file, an escalation |
