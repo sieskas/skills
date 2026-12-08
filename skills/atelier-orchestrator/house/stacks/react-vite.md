@@ -83,6 +83,11 @@ feature's components.
 - **Integration in Gherkin**: `playwright-bdd` generates Playwright specs
   from the `.feature` files (fixtures, parallelism and traces kept); plain
   Cucumber.js needs Playwright wired by hand.
+- **No circuit breaker in the browser**: its state would live per tab,
+  blind to the upstream. The client does `AbortSignal.timeout()`, one or
+  two retries with backoff on GET only (TanStack Query `retry`,
+  `retryDelay`), and a degraded view ("data from hh:mm") when the server
+  answers stale. The breaker belongs to the backend or the BFF.
 - **External HTTP** in the browser and in Node: MSW (`setupWorker` /
   `setupServer`), a real interception at the network edge; never a mocked
   fetch wrapper.

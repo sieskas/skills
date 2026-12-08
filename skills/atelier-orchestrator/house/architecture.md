@@ -59,6 +59,22 @@ branch on its own ports.
   real adapter is tested apart, against a stub HTTP server (WireMock or the
   stack's equivalent, `quality-bar.md` Tests), never by mocking the HTTP
   client.
+- **Every external call is guarded** (Nygard's stability patterns, Azure
+  and AWS guidance): a connect and a read timeout on each attempt, sized on
+  the upstream's p99.9; one total timeout over all attempts; retries at one
+  layer only, three at most, exponential backoff with jitter, on transient
+  failures only (connection errors, timeouts, 5xx, 408, 429 honouring
+  `Retry-After`), never on a non-idempotent method without an idempotency
+  key; a circuit breaker per dependency keyed by host, not by endpoint,
+  that is never retried while open; a bulkhead (concurrency limit) per
+  dependency; a fallback that returns the last cached value marked stale
+  and timestamped, or a default, never a silent success. Order from the
+  outside in: total timeout, retry, breaker, attempt timeout. The breaker's
+  state is a metric with an alert on open, a `degraded` entry in the health
+  endpoint for a non-critical dependency, and a "delayed data" banner in
+  the interface. Tests force the open state through the library's API and
+  provoke it with stubs (5xx in a loop, latency, connection reset). The
+  stack file names the library and the house defaults.
 - **Heavy work leaves the request.** Anything that handles many items,
   calls an external system per item, builds a report or an export, or
   takes more than a second runs in a job behind a queue, in bounded

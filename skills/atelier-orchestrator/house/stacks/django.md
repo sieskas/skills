@@ -76,6 +76,15 @@ invariants and nothing that talks to the outside.
   endpoints; `DEFAULT_PAGINATION_CLASS` set, so no list is unbounded.
 - **Background work** through `django.tasks` (`@task`, 6.0) with a worker
   backend (django-tasks, RQ or Celery); never a thread started from a view.
+- **Guarded calls** (`architecture.md`): `httpx` with explicit
+  `httpx.Timeout(connect=2, read=5, write=5, pool=2)`; retries with
+  `tenacity` (`stop_after_attempt(3)`, `wait_random_exponential`, only on
+  timeouts, connection errors, 5xx and 429); the breaker with `pybreaker`
+  (maintained, 1.4.x), `fail_max=5`, `reset_timeout=30`, state in Redis
+  (`CircuitRedisStorage`) as soon as there are several worker processes,
+  since each gunicorn worker has its own memory. `purgatory` for asyncio
+  code; `aiobreaker` is abandoned. Tests: `breaker.open()` for the open
+  path, `pytest-httpserver` to provoke it.
 - **Templates**, when the product is served by them: native partials
   (`{% partialdef %}`) for the htmx fragments.
 - **Health**: `/healthz`, public, declared `@public`.

@@ -96,6 +96,14 @@ version: the house rules are added to them, never against them.
   details; no `unwrap()` outside tests (`clippy::unwrap_used`).
 - **Blocking work** (bcrypt is already on Tokio's blocking pool) goes
   through `spawn_blocking`; nothing synchronous on the async runtime.
+- **Guarded calls** (`architecture.md`): `reqwest` `ClientBuilder` with
+  `connect_timeout(2s)` and `timeout(5s)`; retries with `backon`
+  (`ExponentialBuilder::default().with_jitter()`, 3 attempts; `backoff` is
+  abandoned); the breaker as a `tower` layer with `tower-resilience`
+  (`CircuitBreakerLayer`, young but active) or `recloser`; `failsafe` is
+  dormant since 2024. `tower::limit` as bulkhead. Tests: the `wiremock`
+  crate to provoke the open state, `tower-resilience-chaos` to inject
+  faults.
 - **Configuration**: `.env` locally only, typed config in `src/config/`,
   secrets from the environment; `Password` is redacted in logs by the
   framework.

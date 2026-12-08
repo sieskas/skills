@@ -69,6 +69,19 @@ for registration. ArchUnitNET checks what a project reference cannot
   when both must coexist).
 - **Errors**: `ProblemDetails` through `AddProblemDetails()` and an
   `IExceptionHandler`; developer exception page only in `Local`.
+- **Guarded calls** (`architecture.md`): `Microsoft.Extensions.Http.Resilience`
+  (10.x) on every typed client:
+  `AddHttpClient<WeatherClient>().AddStandardResilienceHandler(o => o.Retry.DisableForUnsafeHttpMethods())`.
+  The standard pipeline, outside in: rate limiter, total timeout 30 s,
+  retry ×3 exponential with jitter, circuit breaker (10 % failures over
+  30 s, minimum 100 calls, open 5 s), attempt timeout 10 s; failures are
+  5xx, 408, 429, `HttpRequestException`, `TimeoutRejectedException`. House
+  overrides: attempt timeout 2 to 3 s, `MinimumThroughput` 20. A custom
+  Polly v8 pipeline (`AddResilienceHandler`, `AddFallback`) only when the
+  standard one does not fit. Metrics on the `Polly` meter
+  (`resilience.polly.strategy.events`); `CircuitBreakerStateProvider` feeds
+  the health check. Tests: `CircuitBreakerManualControl.IsolateAsync()`
+  for the open path, WireMock.Net to provoke it.
 - **Background work** in a `BackgroundService` with a scope per iteration
   (`IServiceScopeFactory`) and `TimeProvider`. Health checks at
   `/health/live` and `/health/ready` with `AddDbContextCheck`.

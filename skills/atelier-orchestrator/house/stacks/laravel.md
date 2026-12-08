@@ -67,6 +67,13 @@ with a Form Request, call an Action, return a Resource.
 - **Mass assignment**: `#[Fillable([...])]` (or `$fillable`) on every
   model, never `#[Unguarded]`, `$guarded = []` or a global
   `Model::unguard()`. `shouldBeStrict` refuses a discarded attribute.
+- **Guarded calls** (`architecture.md`): `Http::connectTimeout(2)->timeout(5)->retry([100, 300, 900], when: fn ($e) => $e instanceof ConnectionException || $e->response?->serverError(), throw: false)`
+  (the framework's defaults are 30 s and 10 s, too long). Laravel has no
+  native breaker: `ackintosh/ganesha` as a Guzzle middleware on the client,
+  rate strategy, state in Redis (PHP-FPM shares no memory between
+  requests). Tests: `Http::fake()`, `Http::sequence()->pushStatus(503)`,
+  `Http::preventStrayRequests()`, Ganesha's in-memory adapter for the open
+  path.
 - **Queues**: `#[Tries]`, `#[Backoff]`, `#[Timeout]` on jobs, routing in
   one place with `Queue::route()`, Horizon when Redis. Pennant for the
   flags of a plan.

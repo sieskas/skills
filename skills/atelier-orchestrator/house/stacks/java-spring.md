@@ -90,6 +90,28 @@ ArchUnit `slices()` rule below is the fallback when Modulith is not used.
   so the screen can show it. Never `new Thread`, never an unbounded
   `parallelStream` on a request. The N+1 rule applies to batch reads too:
   one query per batch, not per item.
+- **Guarded calls** (`architecture.md`, "Every external call is guarded"):
+  Resilience4j `io.github.resilience4j:resilience4j-spring-boot4` (2.4.0,
+  built for Boot 4) with `@CircuitBreaker(name = "<host>", fallbackMethod = ...)`,
+  `@Retry` and `@TimeLimiter` on the adapter; configuration under
+  `resilience4j.circuitbreaker.instances.<host>`. House defaults, since the
+  library's (50 % over 100 calls, open 60 s, 10 probes, no automatic
+  half-open) are sized for big traffic: `slidingWindowType: TIME_BASED`,
+  `slidingWindowSize: 30`, `minimumNumberOfCalls: 20`,
+  `waitDurationInOpenState: 30s`, `permittedNumberOfCallsInHalfOpenState: 3`,
+  `automaticTransitionFromOpenToHalfOpenEnabled: true`,
+  `registerHealthIndicator: true` with
+  `management.health.circuitbreakers.enabled=true`. Retry: 3 attempts,
+  exponential backoff with jitter, `retryExceptions` on `IOException` and
+  5xx, `ignoreExceptions` on `CallNotPermittedException` and 4xx. Timeouts
+  on the `RestClient` through `spring.http.clients.connect-timeout=2s` and
+  `read-timeout=5s` (`spring.http.clients.imperative.factory=jdk`). When
+  only retries are needed, Spring Framework 7's `@EnableResilientMethods`,
+  `@Retryable` (3 retries, 1 s delay, set jitter and max delay explicitly)
+  and `@ConcurrencyLimit` as bulkhead replace the library. Tests:
+  `circuitBreakerRegistry.circuitBreaker("<host>").transitionToForcedOpenState()`
+  for the open path, WireMock `withFixedDelay` and
+  `Fault.CONNECTION_RESET_BY_PEER` to provoke it.
 - **Errors**: `spring.mvc.problemdetails.enabled=true` and a
   `@RestControllerAdvice` that extends `ResponseEntityExceptionHandler`, so
   Spring's own exceptions (validation, 405, 415) and the house's share the
