@@ -59,6 +59,13 @@ branch on its own ports.
   real adapter is tested apart, against a stub HTTP server (WireMock or the
   stack's equivalent, `quality-bar.md` Tests), never by mocking the HTTP
   client.
+- **Every write survives a repeat and a race.** Mutating endpoints accept an
+  idempotency key or are naturally idempotent; the database carries the
+  unique constraints and the version column (optimistic locking) that make
+  a concurrent duplicate fail cleanly, never a "read then write" check in
+  code alone. Each feature brief answers the concurrency question before a
+  line is written (`templates.md`, "Feature questions"), and a test fires
+  the same write twice in parallel.
 - **Time comes from one injected clock.** Nothing calls the system clock
   directly, so tests can set the date.
 - **Secrets stay in `.env`**, ignored by git; `.env.example` lists the

@@ -161,7 +161,9 @@ whom, with which input?
   crash or leak it produces.
 - Check first what cannot be undone or seen from outside: a plan reading
   what it should not, an endpoint without protection, a cache shared across
-  readers, a migration that loses data, a secret in the diff.
+  readers, a migration that loses data, a secret in the diff, a write that
+  two concurrent requests or one retry can duplicate, an external call
+  without timeout or breaker.
 - Then the house rules a test does not already enforce.
 - No style remarks, no praise, no "consider". An empty report is a valid
   result.

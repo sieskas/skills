@@ -15,6 +15,21 @@ DEFINITION OF DONE
 - every gate in docs/house/quality-bar.md green on the final commit
 - STATE.md says where things stand and what was not verified
 
+FEATURE QUESTIONS (the orchestrator answers each one here; "none" is an answer)
+- Concurrency: what happens when two users, or one user's retry or double
+  click, do this at the same time? Which unique constraint, optimistic lock
+  or idempotency key makes the second one harmless? Which test fires the
+  same write twice in parallel and asserts one effect?
+- External calls: which ones, with which timeout, retry, circuit breaker
+  and fallback (docs/house/architecture.md, "Ports")? What does the screen
+  show when the breaker is open?
+- Access: which plan, which account sees this; which test proves the others
+  do not?
+- Observability: which log line, metric or health entry shows it working
+  or failing in production?
+- Data: which migration, which data must never leave, what is deleted when
+  the account is?
+
 INPUTS
 - Rules: CLAUDE.md, docs/house/, docs/adr/
 - Scope: <files or folders you own>. Do not edit anything else.

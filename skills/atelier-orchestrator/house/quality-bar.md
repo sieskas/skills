@@ -38,6 +38,8 @@ commit, with the reason written in `STATE.md`.
 - Business rules are tested at the service level; controllers are tested
   for protection and contract; pages are tested for what a reader sees.
 - Each plan's visibility has a test: what it sees, and what it must not.
+- Each write has a concurrency test: the same request twice in parallel,
+  one effect; and a retry test: the same idempotency key twice, one effect.
 - End-to-end specs wait for the application's ready marker, never for a
   fixed delay.
 - Tests pass on every platform the team and the CI use: no assertion on

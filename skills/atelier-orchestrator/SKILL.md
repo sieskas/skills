@@ -149,7 +149,10 @@ at intake and write it in `STATE.md`.
    values (`loop/cost-and-speed.md`, "Machine profile and parallel budget").
 4. **Slice.** Cut the work into features that do not share files. One
    owner session per feature, one worktree and one compose stack (own ports)
-   each. Write each brief from `templates.md`, with its `Budget` line.
+   each. Write each brief from `templates.md`, with its `Budget` line and
+   the `Feature questions` answered: concurrency, external calls, access,
+   observability, data. A builder that is not told about the race will not
+   think of it.
 5. **Gate.** Nothing is graded before the automatic gates are green. Gates
    are listed in `house/quality-bar.md`; they run in parallel within each
    builder's budget (`house/test-speed.md`). Every brief names the four
