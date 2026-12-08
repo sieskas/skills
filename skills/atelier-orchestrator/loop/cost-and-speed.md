@@ -21,6 +21,8 @@ estimate.
 | Opus for mechanical work | captures, greps, gate runs | Sonnet for measurer, reader and gate runs |
 | Briefs that retype the project | context paid at every spawn | point to `docs/house/`, the grid and `STATE.md` |
 | Full end-to-end suite after each small fix | slow gate in the inner loop | changed specs in the loop, full suite before grading |
+| Suites run one test at a time | default tool settings | parallel runs within a per-builder budget from the machine profile (below) |
+| Three builders starve each other | each runs tests at the machine's maximum | one profile, one budget per session, written in the brief |
 | Late merge conflicts | slices meet at the end | merge the integration branch into each slice early |
 
 ## Viewport tiers
@@ -86,6 +88,43 @@ most of its round waiting.
   slowness than it saves, and slow pages produce false layout-shift numbers.
 - Long steps first: start the build or the seed before writing the brief
   that needs it.
+- Test suites run in parallel inside each builder, within a budget you
+  give. The next section says how.
+
+## Machine profile and parallel budget
+
+Nobody runs tests at the machine's maximum: three builders doing so on one
+laptop are slower than three at a third each, and a saturated machine gives
+the judge false layout-shift numbers. You measure once and share.
+
+1. **Profile at intake**: `powershell -ExecutionPolicy Bypass -File
+   tools/machine-profile.ps1 -Builders N -Judges M` (Windows) or
+   `tools/machine-profile.sh --builders N --judges M` (Linux, macOS), with the number of owner sessions and judge browsers that will
+   run at the same time. Paste the block in `STATE.md` under `## Machine`.
+2. **Reserves** the script takes off the top: 2 logical cores and 4 GB for
+   the OS, you and the editor; 2 cores and 3 GB per judge browser; 1.5 GB
+   per builder for its local stack. What is left is split evenly between
+   builders; give an uneven split by hand when one slice is e2e-heavy.
+3. **Per-tool values** from the per-builder share (the gates run one after
+   another, so each tool may use the whole share): Gradle forks = the
+   smaller of cores / 2 and RAM / 1.5 GB; JUnit parallelism = cores; Vitest
+   workers = cores − 1; Playwright workers = the smaller of cores / 2 and
+   RAM / 1 GB, capped at 4. Settings and where they live:
+   `house/test-speed.md`.
+4. **Write the budget** in the project's `CLAUDE.md` and in the `Budget`
+   line of every brief (`templates.md`). The configuration reads it from the
+   `ATELIER_*` environment variables, so changing a number never touches a
+   file in a builder's scope.
+5. **Measure the gain.** Gate lines in `STATE.md` carry durations. If the
+   parallel suite is not faster, the bottleneck is the database or the disk;
+   add nothing until that is seen.
+6. **Re-profile** when the owner starts heavy work on the machine, when a
+   judge batch starts or ends, or when gate durations jump by half. Send the
+   new values to the builder sessions by message.
+
+A test that passes alone and fails in parallel is an isolation bug of the
+test. It is fixed, never serialised or retried into green
+(`house/test-speed.md`).
 
 ## Usage windows
 

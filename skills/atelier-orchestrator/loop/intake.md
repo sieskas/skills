@@ -57,6 +57,9 @@ say which default you took.
 
 18. Which ports and stacks already run and must not be touched?
 19. Is a visible browser acceptable while the owner works on the machine?
+20. What else will run on the machine during the batch (another project's
+    stack, a render, a game)? The machine profile subtracts it before
+    sharing cores and memory between sessions (`loop/cost-and-speed.md`).
 
 Write the answers in `docs/house/INTAKE.md` in the project. Every later
 brief points to it instead of repeating it.

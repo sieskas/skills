@@ -20,6 +20,8 @@ INPUTS
 - Scope: <files or folders you own>. Do not edit anything else.
 - Grid: <path>, read-only. Rubrics owned by the product owner are read-only.
 - Stack: <compose project>, ports <...>. Do not touch other stacks.
+- Budget: <n> cores, <n> GB. ATELIER_GRADLE_FORKS=<n> ATELIER_JUNIT_PARALLELISM=<n>
+  ATELIER_VITEST_WORKERS=<n> ATELIER_PLAYWRIGHT_WORKERS=<n>. Do not exceed it.
 - Already ruled out: <what was tried and why it failed>
 
 OPERATING RULES
@@ -78,9 +80,13 @@ Viewports, full: + 1280×720, 1860×850, 1920×1080, 2560×1300, 200 % zoom
 Resume point: round <N>, step <builder | gates | snapshot | measure | judges>,
 commit <hash>, snapshot on port <P>.
 
+## Machine
+<block printed by tools/machine-profile: cores, RAM, concurrent sessions,
+budget per builder>
+
 ## Log
 - 14:02 round 2 fixes committed <hash>
-- 14:20 gates green: backend 212/212, unit 64/64, e2e 98/98, bundle 141/150 KB
+- 14:20 gates green: backend 212/212 in 48 s, unit 64/64 in 12 s, e2e 98/98 in 3 min 10 s, bundle 141/150 KB
 - 14:24 snapshot served on 4300
 - 14:31 measurer done, 6 pages flagged
 

@@ -32,7 +32,10 @@ on it.
 2. Read `STATE.md` if it exists: you may be resuming.
 3. Check you are in your own worktree, on your branch, and that your stack
    answers on its ports. Never work in the main checkout.
-4. Run the gates once on the untouched branch. What fails now is inherited:
+4. Export the `ATELIER_*` variables from the brief's `Budget` line. They
+   cap how many test forks and browser workers you run; the machine is
+   shared with other sessions. Do not raise them yourself.
+5. Run the gates once on the untouched branch. What fails now is inherited:
    write it in `STATE.md` so it is not mistaken for yours.
 
 If the brief leaves something open that a rule, an ADR or the code already
@@ -74,6 +77,13 @@ in `STATE.md` and change it in its own commit.
 
 A test that fails once in the suite and passes alone is recorded as flaky.
 If it fails twice in a row it is a bug: fix it.
+
+Suites run in parallel within your budget (`docs/house/test-speed.md`).
+Each gate line in `STATE.md` carries its duration. A test that passes alone
+and fails in parallel is an isolation bug of the test (shared rows, a
+static, a fixed port): fix the isolation; never mark it serial or retry it
+into green. If the orchestrator sends a new budget, apply it at your next
+gate run.
 
 ## Fixing the defects of a round
 

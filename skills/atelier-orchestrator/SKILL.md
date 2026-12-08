@@ -116,21 +116,27 @@ at intake and write it in `STATE.md`.
    before anything starts. The list is in `loop/intake.md`. After it you
    work alone until an escalation.
 2. **Set the house.** Copy `house/` into the project as `docs/house/` and
-   write the project's `CLAUDE.md` from it: the non-negotiable rules, the
-   build and test commands, the stack. Builders and evaluators read the
+   `tools/machine-profile.*` into its `tools/`, and write the project's
+   `CLAUDE.md` from them: the non-negotiable rules, the build and test
+   commands, the stack, the test budget. Builders and evaluators read the
    project's copy, not this skill.
-3. **Slice.** Cut the work into features that do not share files. One
+3. **Profile the machine.** Run `tools/machine-profile` with the number of
+   builders and judges you will run at once; paste the block in `STATE.md`.
+   It gives each builder its share of cores and memory and the per-tool
+   values (`loop/cost-and-speed.md`, "Machine profile and parallel budget").
+4. **Slice.** Cut the work into features that do not share files. One
    owner session per feature, one worktree and one compose stack (own ports)
-   each. Write each brief from `templates.md`.
-4. **Gate.** Nothing is graded before the automatic gates are green. Gates
-   are listed in `house/quality-bar.md`.
-5. **Grade.** Run the graded loop in `loop/graded-loop.md`: the script
+   each. Write each brief from `templates.md`, with its `Budget` line.
+5. **Gate.** Nothing is graded before the automatic gates are green. Gates
+   are listed in `house/quality-bar.md`; they run in parallel within each
+   builder's budget (`house/test-speed.md`).
+6. **Grade.** Run the graded loop in `loop/graded-loop.md`: the script
    measures every page, one judge session per changed or flagged page, one
    consistency judge across all pages on the last round.
-6. **Integrate.** Merge slices into one integration branch, fix what only
+7. **Integrate.** Merge slices into one integration branch, fix what only
    shows when they meet (bundle budget, shared header, languages), run every
    gate again on the whole. The application branch moves only after that.
-7. **Report and demo.** One report: what passes, what does not, what was not
+8. **Report and demo.** One report: what passes, what does not, what was not
    verified. Then a live demo script (`atelier-demo`).
 
 For the two features that come back in every product, follow the recipes:
@@ -187,6 +193,8 @@ Two more rounds of layout work will not make 800 px fit in 700.
 | `loop/cost-and-speed.md` | planning a loop, or when a round takes over an hour |
 | `house/architecture.md` | setting the house, reviewing a design |
 | `house/quality-bar.md` | writing gates and briefs |
+| `house/test-speed.md` | setting the test budget, a suite that is slow or flaky in parallel |
+| `tools/machine-profile.ps1`, `.sh` | at intake and whenever the machine's load changes |
 | `house/ui-rules.md` | briefing any screen, writing a grid |
 | `recipes/reports.md` | the product needs reports |
 | `recipes/account-settings.md` | the product needs accounts |

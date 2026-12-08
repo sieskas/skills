@@ -43,6 +43,9 @@ commit, with the reason written in `STATE.md`.
 - Tests pass on every platform the team and the CI use: no assertion on
   line endings, path separators, locale or time zone.
 - Core rule packages keep a mutation score of 60 % or more.
+- Suites run in parallel within the session's budget, and every test is
+  isolated enough to do so (`test-speed.md`). A test that only passes alone
+  is a bug.
 
 ## Structure
 
