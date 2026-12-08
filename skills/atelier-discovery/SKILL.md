@@ -89,6 +89,27 @@ For each competitor, read from its public pages:
 End with what is standard in this market (do it), what nobody does (an
 opening), and what everybody does badly.
 
+## Step 2b: visual references, for the mockups
+
+The feature matrix says what exists; this step says what it looks like,
+so that `atelier-design` draws from the market and not from the median of
+its training data. From public marketing pages, help centres and app
+store screenshots only (URL and date, as always), for each direct
+competitor:
+
+| question | record |
+| --- | --- |
+| The main working screen | layout (rows, columns, panels), what is colour-coded and by what, density at 1440×900 |
+| Where the key actions sit | the three actions the buyer does most, and where each lives |
+| Palette and type | ground, accent, type feel (dense tool, friendly, enterprise) |
+| The second persona's first screen | what a phone shows first, how a decision is offered |
+| Notifications and empty states | channel, tone, what an empty screen says |
+
+End with three patterns everybody shares (a buyer expects them), three
+that only one or two do well (an opening), and three visual clichés to
+avoid because every competitor already looks like that. No screenshot is
+copied into the project: the notes describe, the links point.
+
 ## Step 3: buyers, and whether they would pay
 
 Three buyer types at most. For each: the job they hire the product for,
@@ -185,6 +206,9 @@ before the brief goes out.
 - **To the bible** (`project-bible`): competitors, prices and access models
   as dated notes under `market/`, raw captures under `sources/`, the plans
   under `product/`.
+- **To the design step** (`atelier-design`): the brief, the three
+  personas and the visual references of step 2b. Nothing is coded before
+  the owner has chosen a direction there.
 - **To the orchestrator** (`atelier-orchestrator`): a filled draft of its
   intake file with the buyers, the plans, the languages, what must never
   leave, and the moment meant to make a visitor stop. The owner confirms
@@ -193,6 +217,6 @@ before the brief goes out.
 
 ## What this skill does not do
 
-It does not build, name or brand the product, and it does not contact
-anyone. Prices and plans it proposes are shown nowhere until the owner
+It does not build, draw, name or brand the product, and it does not
+contact anyone. Prices and plans it proposes are shown nowhere until the owner
 decides.
