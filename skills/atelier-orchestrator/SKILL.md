@@ -1,8 +1,8 @@
 ---
 name: atelier-orchestrator
 description: >-
-  Runs a product build as an orchestrator: the main session (Claude Fable)
-  plans, decides and verifies, coding agents (Claude Opus) write the code,
+  Runs a product build as an orchestrator: the main session (Claude Fable 5.2)
+  plans, decides and verifies, coding agents (Claude Opus 5.5) write the code,
   and separate evaluators grade the result against a frozen grid until it
   clears the bar. Carries the house rules for architecture, code, tests and
   interface quality, recipes for a reports feature and for the account and
@@ -32,14 +32,17 @@ An evaluator that saw the code forgives what the screen does not show.
 
 | role | model | effort | writes |
 | --- | --- | --- | --- |
-| orchestrator (you) | Claude Fable | high for intake, grid, briefs, arbitration and escalations; medium for a routine round | briefs, grids, state, decisions, ADR proposals |
-| builder | Claude Opus | medium, high for design-heavy slices | code, tests, migrations, ADRs |
+| orchestrator (you) | Claude Fable 5.2 (`claude-fable-5-2`) | high for intake, grid, briefs, arbitration and escalations; medium for a routine round | briefs, grids, state, decisions, ADR proposals |
+| builder | Claude Opus 5.5 (`claude-opus-5-5`) | medium, high for design-heavy slices | code, tests, migrations, ADRs |
 | measurer | a script, run by a Sonnet session | low | measurement JSON, screenshots |
-| page judge | Claude Opus, one per page | medium | scores and defects for its page |
-| consistency judge | Claude Opus, one, last round | medium | what differs between pages |
-| reader | Claude Sonnet | low | comprehension answers |
+| page judge | Claude Opus 5.5, one per page | medium | scores and defects for its page |
+| consistency judge | Claude Opus 5.5, one, last round | medium | what differs between pages |
+| reader | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | low | comprehension answers |
 
-Set effort with the harness parameter, not with words in a prompt.
+Set effort with the harness parameter, not with words in a prompt. The
+versions are the current ones in December 2026; when a newer Fable, Opus or
+Sonnet ships, move each role to it in a new conversation and re-run one
+round before trusting the old effort settings.
 
 What only the orchestrator does, and nobody else (Anthropic's Fable 5.2
 guidance, December 2026: Fable as planner and orchestrator of other

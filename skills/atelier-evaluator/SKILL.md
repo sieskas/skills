@@ -22,12 +22,12 @@ which.
 
 | role | model | gets | returns |
 | --- | --- | --- | --- |
-| measurer | Sonnet, low | URL, routes, logins | `measure.json`, screenshots, flagged pages |
-| page judge | Opus, medium | grid, URL, logins, its page's measurements | scores and defects for one page |
-| consistency judge | Opus, medium | grid, URL, logins, the list of pages | differences between pages |
-| reader | Sonnet, low | one screenshot, one question | one sentence, what confused |
-| code judge | Opus, medium | the diff, the house rules | findings with a failing case |
-| performance | Sonnet, low | URL, routes, budgets | numbers against budgets |
+| measurer | Sonnet 5.5, low | URL, routes, logins | `measure.json`, screenshots, flagged pages |
+| page judge | Opus 5.5, medium | grid, URL, logins, its page's measurements | scores and defects for one page |
+| consistency judge | Opus 5.5, medium | grid, URL, logins, the list of pages | differences between pages |
+| reader | Sonnet 5.5, low | one screenshot, one question | one sentence, what confused |
+| code judge | Opus 5.5, medium | the diff, the house rules | findings with a failing case |
+| performance | Sonnet 5.5, low | URL, routes, budgets | numbers against budgets |
 
 ## Rules for every role
 
