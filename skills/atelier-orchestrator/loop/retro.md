@@ -13,6 +13,27 @@ from session logs end up with rule files that only grow; the measure that
 matters to them, how often a person had to step in, is the one they do not
 count.
 
+## When
+
+Three rhythms, not one:
+
+- **As it happens**: the counting. An owner intervention, a round's cost,
+  a round-1 defect's cause are one line in `STATE.md` the minute they
+  occur. Nothing is reconstructed later.
+- **After each graded loop**: the codification (`graded-loop.md`, "After
+  the loop"). A defect that came back becomes a rule or a check while the
+  round files are fresh.
+- **At the end of the batch**, after the final verification and before the
+  sessions are archived: this retrospective. A batch is what went through
+  intake, the loops, integration and verification together, usually one
+  to three days of work. A single feature has too few rounds for its
+  numbers to mean anything; a whole project is too late, the lessons would
+  have paid for themselves two batches earlier. A batch that runs over a
+  week gets an interim pass at each integration.
+
+Not at the end of a day: a day cuts a loop in the middle, and the numbers
+of half a loop compare with nothing.
+
 ## Three numbers per batch
 
 Kept in `STATE.md` under `## Retro`, filled as the batch runs, not
