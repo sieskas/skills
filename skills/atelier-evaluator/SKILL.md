@@ -74,6 +74,10 @@ Then:
 2. List the flagged pages: any measured criterion under the bar.
 3. Do not comment on taste. Your output is numbers and a list.
 
+The script reports the empty share and the cut blocks of every screen. On
+application pages, which read in natural flow, only the first screen's
+numbers count against the grid; on a landing page every screen counts.
+
 The script measures; it does not understand. A screen that is "full" of a
 stretched empty card measures as full. That is what the judge is for.
 

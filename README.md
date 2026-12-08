@@ -38,11 +38,12 @@ Run them in order; each one builds on the previous one's document.
 
 ## Atelier pack (orchestrator, builders, evaluators)
 
-One session plans and decides, coding agents build, separate evaluators grade against a frozen grid until the result clears the bar. Start with `atelier-orchestrator`.
+One session plans and decides, coding agents build, separate evaluators grade against a frozen grid until the result clears the bar. Start with `atelier-discovery` when the product is not defined yet, otherwise with `atelier-orchestrator`.
 
 | Skill | Description |
 |---|---|
-| [`atelier-orchestrator`](./skills/atelier-orchestrator/SKILL.md) | Runs a product build as an orchestrator (Claude Fable): one batch of questions up front, one owner session per feature while building and per page while finishing, a graded loop that measures first then judges page by page, integration, report. Carries house rules for architecture, code, tests and interface quality, a machine profile that gives each builder a parallel test budget, plus recipes for a reports feature and for accounts and settings. |
+| [`atelier-discovery`](./skills/atelier-discovery/SKILL.md) | The study before building: buyers and whether they would pay, how competitors gate free and paid access, the data the product stands on and who owns it, a proposal of plans and price, and a one-page decision brief. Chains the market study pack and feeds the bible and the orchestrator's intake. |
+| [`atelier-orchestrator`](./skills/atelier-orchestrator/SKILL.md) | Runs a product build as an orchestrator (Claude Fable): one batch of questions up front, one owner session per feature while building and per page while finishing, a graded loop that measures first then judges page by page, integration, report. Carries house rules for architecture, code, tests and interface quality, a machine profile that gives each builder a parallel test budget, plus recipes for a landing page, a reports feature and accounts and settings, and a final verification checklist. |
 | [`atelier-builder`](./skills/atelier-builder/SKILL.md) | Coding agent (Claude Opus): one vertical slice per brief, in its own worktree and local stack, gates run fastest first, progress written on disk, nothing weakened to pass. |
 | [`atelier-evaluator`](./skills/atelier-evaluator/SKILL.md) | Independent evaluators, one role per run: a scripted measurer (empty space, cut blocks, overflow, layout shift, tap targets), one judge session per page driving the running app, a consistency judge across pages, a comprehension reader, a hostile code judge and a performance check. |
 | [`atelier-demo`](./skills/atelier-demo/SKILL.md) | Live demo for a decision-maker: separate demo stack, written script, and a scenario replayed in a visible browser at human speed with a narration banner and checks. |

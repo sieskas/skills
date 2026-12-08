@@ -3,22 +3,34 @@
 The product is held to the standard of the tools its buyer already pays
 for. These rules feed every screen brief and every grid.
 
-## A page is a sequence of screens
+## How a page uses the height of the window
 
-- A *screen* is the window height minus the sticky header. A *section* is a
-  first-level block of the page.
-- The first screen is a complete composition: title block and main block,
-  nothing cut by the bottom edge.
-- Each following section starts at the top of a screen, under the header,
-  aligned to the top, not centred. Page Down, Space and in-page links land
-  on a section title.
-- Content that cannot fit (a long table, a legal text) keeps its natural
-  height, starts cleanly, and hides nothing behind an inner scroll unless
-  reading gains from it.
-- No screen is more than about 35 % empty at 1440×900. A dark title block is
-  no taller than its content needs.
-- If a section cannot fit in one screen because of how much it holds, that
-  is a content decision for the owner: remove, move or accept.
+Two kinds of page, two rules. Mixing them up costs rounds.
+
+**Application and data pages read in natural flow.**
+
+- The first screen is a complete composition: the title block and the main
+  block, nothing important cut by the bottom edge at 1440×900.
+- After that, sections keep their natural height. No section is stretched
+  or padded to fill a window.
+- Page Down, Page Up and Space stop at the start of each section, under the
+  sticky header; in-page links land on a section title.
+- A tall block beside a shorter one (a list beside a map) takes the height
+  of its neighbour and scrolls inside, with everything reachable by
+  keyboard.
+- Content that cannot fit (a long table, a legal text) starts cleanly and
+  hides nothing behind an inner scroll unless reading gains from it.
+- Nothing is laid out again after the first paint: no script that moves
+  sections once the page is visible.
+
+**Only the landing page is a sequence of full screens** (see
+`recipes/landing-page.md`). Blocks of data are usually 0.5 to 0.9 of a
+screen tall: forcing one per screen without cutting any leaves a third to a
+half of each screen empty, and no amount of layout work fixes it.
+
+If a page cannot show its main block on the first screen because of how
+much it holds, that is a content decision for the owner: remove, move or
+accept.
 
 ## First screen: what a first-time reader can take
 

@@ -57,8 +57,8 @@ Viewports, full: + 1280×720, 1860×850, 1920×1080, 2560×1300, 200 % zoom
 | id | criterion | 10 | 8 | 5 | 2 |
 | m1 | horizontal overflow | none | none | at one extreme viewport | at a core viewport |
 | m2 | layout shift (CLS) | < 0.02 | < 0.1 | < 0.25 | ≥ 0.25 |
-| m3 | empty share of a screen | < 25 % | ≤ 35 % | ≤ 55 % | > 55 % |
-| m4 | blocks cut by a screen edge | 0 | 1, not a title | several | first screen cut |
+| m3 | empty share of the first screen (and of each screen on a landing page) | < 25 % | ≤ 35 % | ≤ 55 % | > 55 % |
+| m4 | blocks cut by the first screen's edge (every screen on a landing page) | 0 | 1, not a title | several | main block cut |
 | m5 | small tap targets on phone | 0 | ≤ 2 | ≤ 6 | more |
 
 ## Judged criteria (a person would have to look)

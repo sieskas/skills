@@ -6,8 +6,9 @@
   link that expires.
 - Sessions with CSRF protection; API keys stored hashed, shown once.
 - Sign-in and sign-up pages share one shell. A signed-in reader who lands on
-  them sees "you are already signed in" with the way onward, composed to
-  fill the screen, not a lone panel.
+  them is redirected to the application, or to the validated destination
+  that was asked for. No "you are already signed in" page: it is a nearly
+  empty screen nobody needs.
 - Rate limits on sign-in, sign-up and reset.
 
 ## The header
@@ -38,9 +39,8 @@ and error state:
 | Plan | current plan and what it includes; no price for a paying account |
 | Data | export, delete the account |
 
-Sections sit side by side from 1280 px where two short ones would leave a
-screen half empty. Each section starts cleanly on a screen (see
-`house/ui-rules.md`).
+Short sections sit side by side from 1280 px. The page reads in natural
+flow (see `house/ui-rules.md`).
 
 ## Notifications
 
