@@ -10,13 +10,14 @@ backend, by ADR).
 
 | piece | choice |
 | --- | --- |
-| frame | Next.js, App Router, TypeScript `strict` |
-| rendering | Server Components by default; `'use client'` only on the leaves that need state or browser APIs |
-| data | server-side fetch in Server Components with the generated client; TanStack Query only for client-side interactive state |
-| forms and mutations | Server Actions with Zod validation, `revalidatePath` or tags |
+| frame | Next.js 16 (16.5 in December 2026), App Router, TypeScript `strict`; `reactCompiler: true` by ADR (stable, slower builds) |
+| rendering | Server Components by default; `'use client'` only on the leaves that need state or browser APIs; `params`, `searchParams`, `cookies()` and `headers()` are async |
+| data | a data access layer (`import 'server-only'`) that returns minimal DTOs and is the only code reading `process.env` and the database; the generated client inside it; TanStack Query only for client-side interactive state |
+| caching | Cache Components (`cacheComponents: true`, `'use cache'`, `cacheLife`, `cacheTag`); `revalidateTag(tag, 'max')` for stale-while-revalidate, `updateTag()` in a Server Action for read-your-writes, `refresh()` for uncached data |
+| forms and mutations | Server Actions with Zod validation on every argument, session and resource authorization re-checked inside the action |
 | styling, i18n, tokens | as `react-vite.md`: Tailwind on the theme, `next-intl` with one JSON per language |
-| auth | session read on the server (Auth.js or the backend's cookie); middleware refuses before rendering |
-| tests | Vitest for units, Playwright against `next start` (the built app, never `next dev`) |
+| auth | `proxy.ts` (the former `middleware.ts`, Node runtime) does only the optimistic cookie check and redirect; the real check is `verifySession()` in the data access layer, next to the data, never in a layout |
+| lint and tests | ESLint flat config with the Next plugin (`next lint` is gone in 16; `next build` does not lint); Vitest for units, Playwright against `next start` (the built app, never `next dev`) |
 
 ## Layout
 
@@ -37,29 +38,43 @@ ESLint boundaries are the same as `react-vite.md`.
 
 ## Rules of the house, in Next terms
 
-- **Protection on the server.** A page that needs a session reads it in
-  the layout or `middleware.ts` and redirects; never a client-side check
-  only. Server Actions re-check the session and the plan on every call: an
-  action is an endpoint.
-- **Entitlements in the backend**, as always. A Server Component that
-  fetches with the reader's token gets what the reader may see; nothing
-  filtered in the component.
-- **Caching with intent.** Every `fetch` says `cache: 'no-store'` or a
-  `revalidate` and a tag; the default changed between major versions, so
-  nothing relies on it. Per-reader data is never cached in the data cache.
-- **Static where it can be.** Public pages render at build or with ISR;
-  the measurer's first-load numbers on them should be near zero
-  JavaScript. `next build` output lists which route is static, dynamic or
-  ISR: the list is in the round file.
+- **Protection next to the data.** The layout is the wrong place (it does
+  not re-render on navigation and does not stop child segments from
+  rendering); `proxy.ts` only redirects on a missing cookie. Every data
+  access function calls `verifySession()` (wrapped in `cache()`), and a
+  Server Action checks the session, then the authorization on the resource
+  it touches (an id in an argument is an IDOR until checked), validates
+  every argument, and rate-limits when it is costly. An action is an
+  endpoint; closure encryption is not a protection.
+- **Entitlements in the backend**, as always. The data access layer fetches
+  with the reader's token and returns only what the page shows; nothing
+  filtered in a component. `experimental.taint` on the objects that must
+  not reach the client.
+- **Caching with intent.** `fetch` is not cached by default since 15;
+  caching is declared with `'use cache'` and a `cacheLife`, tagged with
+  `cacheTag`. Per-reader data is never in a cached scope. The `next build`
+  output says which route is static, dynamic or cached: the list goes in
+  the round file.
+- **Streaming.** `await cookies()` and the data access calls sit in a
+  component wrapped in `<Suspense>`, so the shell does not wait for them.
+- **Static where it can be.** Public pages are fully cached; the measurer's
+  first-load numbers on them should be near zero JavaScript.
 - **Client components at the leaves.** A `'use client'` on a layout pulls
-  the tree into the bundle. `@next/bundle-analyzer` on each round that
-  touches the shell.
+  the tree into the bundle. `next build --analyze` (16.5) on each round
+  that touches the shell.
 - **Images and fonts through `next/image` and `next/font`**: sized, so no
   layout shift; the CLS spec holds here too.
 - **Ready marker, tokens, translations, layout component**: as
   `react-vite.md`.
 - **Environment**: server secrets never prefixed `NEXT_PUBLIC_`; a test
-  greps the client bundle for a server-only name.
+  greps the client bundle for a server-only name. Self-hosted on several
+  instances: `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` fixed, and
+  `serverActions.allowedOrigins` behind a proxy.
+- **Headers and images**: CSP with a nonce from `proxy.ts`,
+  `images.remotePatterns` (not `domains`), `default.js` in every parallel
+  route slot.
+- **Security releases** are frequent: follow them, `next upgrade --ci`
+  when a codemod exists, one commit, full suite.
 
 ## Tests
 
@@ -72,7 +87,7 @@ ESLint boundaries are the same as `react-vite.md`.
 
 ## Gates in order
 
-`tsc --noEmit && next lint` → `vitest run` → `next build` (fails on a type
+`tsc --noEmit && eslint .` → `vitest run` → `next build` (fails on a type
 or a route error; bundle budget checked on the manifest) → Playwright on
 touched specs → full suite before grading.
 
@@ -84,7 +99,8 @@ touched specs → full suite before grading.
   client-rendered.
 - A Server Action that returns an entity: it is serialised to the browser,
   with every field.
-- Upgrading a major version: caching defaults and the `params` API change;
-  one commit, full suite, release notes read.
+- A session check in a layout, believed to protect the pages below it.
+- Upgrading a major version: caching model, `middleware` to `proxy`, async
+  request APIs change; one commit, full suite, release notes read.
 - `next dev` numbers in a round file: they measure nothing; always
   `next build && next start`.

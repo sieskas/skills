@@ -30,5 +30,7 @@ gets a file written on the same template before the first brief.
 Stack table, layout, the house rules in that stack's terms (layers,
 persistence, migrations, endpoint protection, entitlements, clock, ports,
 errors, configuration, seed), tests with the parallel budget mapping,
-gates in order, traps that cost a round. Keep them under 120 lines; a
-longer file is retelling the framework's documentation.
+gates in order, traps that cost a round. Keep them around 120 lines, 150
+at most; a longer file is retelling the framework's documentation. Each
+file was checked against the official docs in December 2026; a claim that
+names a version is dated by that.

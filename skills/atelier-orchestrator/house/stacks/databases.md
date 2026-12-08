@@ -47,39 +47,55 @@ simpler" for a multi-user SaaS; a second process writing breaks it.
 
 ## Indexes: the rule for every engine
 
-Coding agents over-index. A review of thirty agent-written Postgres
-schemas found an index added for every query filter, without a look at
-the indexes already there: sixteen indexes on a table that needed seven,
-and 1.8 times the write-ahead log for the same inserts. The agents added
-indexes readily and almost never proposed removing one. Every index is
-paid on every insert, update and delete, forever; a read it speeds up is
-paid once per query that uses it.
+Coding agents over-index. Radim Marek's audit of thirty agent-written
+Postgres schemas (boringSQL, September 2026: four models, 838 indexes
+read) found an index added for every query filter, without a look at the
+indexes already there. In the measured case, a helpdesk `tickets` table,
+the agents put fifteen secondary indexes where the hand-written schema
+had seven, and the same updates wrote up to 1.8 times the write-ahead log.
+The agents added indexes readily and almost never proposed removing one.
+Every index is paid on every insert, on every update that touches an
+indexed column or cannot stay HOT, and on every delete, forever; a read it
+speeds up is paid once per query that uses it.
 
-- **An index exists because a query in the code needs it**, and the
-  migration that creates it names that query (a comment or the commit
-  message). No index "in case".
+- **An index exists for an access path the code uses**, shared by every
+  query with that prefix, and the migration that creates it names those
+  queries (a comment or the commit message). Not one index per query:
+  that is the habit being corrected. No index "in case".
 - **Before adding, read what is there.** A new compound index often
   replaces two single ones; a single-column index whose column leads an
-  existing compound index is redundant.
-- **Proof on data.** `EXPLAIN` (or the engine's equivalent) over a seeded
-  table of realistic size, before and after; the plan goes in the slice's
-  notes. An index that does not change the plan is dropped before it is
-  committed.
-- **Budget per table**: the primary key, the unique constraints and the
-  foreign keys that are queried, then at most three or four more on a
-  table that is written often. Beyond that, the brief says why, and the
-  owner sees the list.
+  existing compound index is redundant (Postgres 18's skip scan can also
+  use a compound index without equality on its first column: check the
+  plan before calling one redundant).
+- **Proof on both sides.** The read: `EXPLAIN` (or the engine's
+  equivalent) over a seeded table of realistic size, before and after.
+  The write: the cost of the updates and inserts with and without it
+  (`EXPLAIN (ANALYZE, WAL)` in Postgres). Both plans go in the slice's
+  notes. An index that does not change the read plan is dropped before it
+  is committed.
+- **Budget per table, from its writes.** The primary key, the unique
+  constraints and the foreign keys that are joined; then as few as the
+  access paths need. A table written often carries few (each index costs
+  every write and defeats HOT updates on its columns); a table mostly
+  read may carry more. In Postgres, around fifteen relations on one hot
+  table hits the lock manager's fast path and shows as contention. The
+  brief says the number, and the owner sees the list.
+- **Not on a column that changes often** unless the read is proven: it
+  turns every update into an index write.
 - **Candidates are not indexes**: a boolean or a status column alone (a
   partial index on the rare value, if anything), a column that is never in
   a `WHERE`, `JOIN`, `ORDER BY` or uniqueness rule, a table of a few
   hundred rows.
-- **Unused indexes are removed.** Each engine has a counter
-  (`pg_stat_user_indexes`, `$indexStats`, nothing in SQLite: read the
-  plans); at the retrospective of a batch, an index with no scan over the
-  batch and no constraint behind it is dropped in a migration.
+- **Unused indexes are removed, carefully.** Each engine has a counter
+  (`pg_stat_user_indexes`, `$indexStats`; nothing in SQLite: read the
+  plans). The window must be long enough (a full business cycle, the
+  replicas included, counters not reset meanwhile) and unique or
+  constraint-backing indexes stay whatever the counter says. At the
+  retrospective of a batch, what qualifies is dropped in a migration.
 - **Creating is a migration with the engine's non-blocking form**
-  (`CREATE INDEX CONCURRENTLY`, MongoDB's background build; SQLite locks
-  briefly and that is accepted).
+  (`CREATE INDEX CONCURRENTLY`; MongoDB's build is optimised by default
+  since 4.2, the `background` option is ignored; SQLite locks briefly and
+  that is accepted).
 
 The hostile code judge checks the index list of every migration against
 these points. "The index is well-formed" is not a defence; the cost is

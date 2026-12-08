@@ -9,13 +9,14 @@ in and they must not be switched off.
 
 | piece | choice |
 | --- | --- |
-| language | current Python, type hints on every public function, `mypy --strict` on the domain |
-| frame | Django, Django REST framework, `django-filter`, `drf-spectacular` for the OpenAPI contract |
+| language | Python 3.12 or newer (`requires-python = ">=3.12"`), type hints on every public function, `mypy --strict` with `django-stubs` and `djangorestframework-stubs` (without the stubs, strict mypy says nothing about models and querysets) |
+| frame | Django 6.1 (6.x line), Django REST framework (maintained, feature-complete: minor releases only) with `django-filter` and `drf-spectacular` for the OpenAPI contract; django-ninja (Pydantic, async, native OpenAPI) is the accepted alternative, by ADR |
 | tooling | `uv` for dependencies and the lock file, `ruff` for lint and format |
 | persistence | the ORM; migrations by `makemigrations`, checked in; Postgres |
 | settings | `django-environ`, one settings module per environment, secrets from the environment |
-| tests | pytest, `pytest-django`, `pytest-xdist`, `factory_boy`, `import-linter` for the architecture, `mutmut` for mutations |
-| local run | Docker Compose: Postgres, mail catcher; the app with `runserver` or gunicorn |
+| tests | pytest, `pytest-django`, `pytest-xdist`, `pytest-randomly`, `factory_boy`, `import-linter` for the architecture, `mutmut` 3 for mutations |
+| serving | ASGI (the layout has `asgi.py`): uvicorn workers or granian; with ASGI, `CONN_MAX_AGE = 0` and the psycopg pool (`OPTIONS["pool"]`) or PgBouncer |
+| local run | Docker Compose: Postgres, mail catcher; the app with `runserver` locally |
 
 ## Layout
 
@@ -40,9 +41,18 @@ invariants and nothing that talks to the outside.
   importing from another app except through its `services`.
 - **Persistence through the ORM**; `raw()` and `cursor()` only by ADR.
   `select_related`/`prefetch_related` on every list endpoint; a test with
-  `django_assert_num_queries` on each.
-- **Migrations**: generated, reviewed, never edited once applied; CI fails
-  on `makemigrations --check`. Data migrations are separate files.
+  `django_assert_num_queries` on each, and `QuerySet.fetch_mode(FETCH_RAISE)`
+  (6.1) in the test and local settings so a lazy relation raises instead
+  of querying. django-zeal or django-silk to profile (nplusone is
+  abandoned).
+- **Concurrency**: a service that reads then writes (a balance, a quota,
+  stock) runs in `transaction.atomic()` with `select_for_update()`;
+  increments use `F()`; invariants the database can hold are
+  `UniqueConstraint` and `CheckConstraint`. `on_delete=DB_CASCADE` (6.1)
+  fires no signal: choose ORM or SQL cascade on purpose.
+- **Migrations**: generated, reviewed, never edited once applied; the gate
+  fails on `makemigrations --check --dry-run`. Data migrations are
+  separate files.
 - **Endpoint protection**: `DEFAULT_PERMISSION_CLASSES = [IsAuthenticated]`
   and a house `permission_classes` on every view; a public view says
   `@public` (a house decorator that sets `AllowAny` and records the
@@ -50,13 +60,25 @@ invariants and nothing that talks to the outside.
 - **Entitlements**: a `PlanPolicy` in `apps/shared` reads the plan's rights
   from the database; selectors take the reader and filter. Cache keys
   include the reader or plan.
-- **Clock**: one `clock()` in `apps/shared`, patched in tests; `timezone.now()`
-  elsewhere is refused by a ruff custom rule or a grep in the gate.
-  `USE_TZ = True`, always.
+- **Clock**: one `clock()` in `apps/shared`, patched in tests;
+  `django.utils.timezone.now` elsewhere is banned by ruff's
+  `flake8-tidy-imports.banned-api` (TID251). `USE_TZ` stays at its default
+  `True`; setting it to `False` is refused.
 - **Ports**: an abstract class in the app, a synthetic implementation
   chosen by a setting under `local`.
 - **Errors**: a DRF exception handler returns problem details; `DEBUG`
-  never on outside `local`.
+  never on outside `local`. Structured JSON logs (django-structlog) with a
+  request id and no personal data.
+- **Security headers**: Django's own CSP (`ContentSecurityPolicyMiddleware`,
+  `SECURE_CSP`, nonce through the context processor), HSTS, `Secure` and
+  `HttpOnly` cookies, `SECURE_PROXY_SSL_HEADER`; `check --deploy` verifies
+  them. `DEFAULT_THROTTLE_CLASSES` and scoped throttles on login and costly
+  endpoints; `DEFAULT_PAGINATION_CLASS` set, so no list is unbounded.
+- **Background work** through `django.tasks` (`@task`, 6.0) with a worker
+  backend (django-tasks, RQ or Celery); never a thread started from a view.
+- **Templates**, when the product is served by them: native partials
+  (`{% partialdef %}`) for the htmx fragments.
+- **Health**: `/healthz`, public, declared `@public`.
 - **Admin**: stays on, behind staff and 2FA, on a non-guessable path; it is
   a tool for the owner, not a product screen.
 - **Seed**: `manage.py seed` loads the CSV, refuses a non-local
@@ -64,23 +86,29 @@ invariants and nothing that talks to the outside.
 
 ## Tests
 
-- **pytest** with factories; services tested directly, views tested through
-  the API client as each plan and as a visitor.
+- **pytest** with `DjangoModelFactory` factories (`SubFactory`, `build()`
+  when the database is not needed, `Faker` with a fixed seed, no factory in
+  production code); services tested directly, views tested through the API
+  client as each plan and as a visitor. `pytest-randomly` on: a test that
+  depends on order is a bug; the printed seed replays a failure.
 - **Protection tests** generated from the resolver: every route, every
   plan, expected status.
-- **Architecture** by `import-linter`; **mutations** by `mutmut` on
-  `services.py` of the core apps, 60 % or more, on the slice's final commit.
+- **Architecture** by `import-linter`; **mutations** by `mutmut` 3
+  (`[tool.mutmut] source_paths`, `pytest_add_cli_args`) on `services.py` of
+  the core apps; mutmut has no built-in threshold, the 60 % is computed
+  from `mutmut export-cicd-stats`; on Windows run it under WSL (no fork).
+  On the slice's final commit.
 - **Parallel budget** (`test-speed.md`): `pytest -n $ATELIER_GRADLE_FORKS`
-  (xdist creates one test database per worker: `test_<name>_gw0`);
-  `--reuse-db` locally. Tests that touch the cache or the clock use the
-  `isolated` marker and run with `-p no:randomly` if order matters, or
-  reset in a fixture.
+  (pytest-django gives each worker its database, `test_<name>_gw0`);
+  `--reuse-db` locally, with `--create-db` after a migration. Tests that
+  touch the cache or the clock reset in a fixture.
 
 ## Gates in order
 
 `ruff check && ruff format --check && mypy` → `pytest` → `manage.py check
---deploy` and `makemigrations --check` → `drf-spectacular` schema
-generation (fails on a warning) → Playwright (web) or the template smoke.
+--deploy --settings=config.settings.prod --fail-level WARNING` and
+`makemigrations --check --dry-run` → `drf-spectacular` schema generation
+(fails on a warning) → Playwright (web) or the template smoke.
 
 ## Traps that cost a round
 

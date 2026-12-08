@@ -9,13 +9,13 @@ that the convention does not give.
 
 | piece | choice |
 | --- | --- |
-| language | current PHP, `declare(strict_types=1)`, PHPStan at level 8 (Larastan) |
-| frame | Laravel, Sanctum for API tokens or the session guard, Form Requests, Policies |
-| contract | `scramble` or `l5-swagger` generates OpenAPI from the controllers and Form Requests |
-| persistence | Eloquent; migrations in `database/migrations`; Postgres |
-| web | the house React front through the API, or Inertia with React when one deployable is wanted (ADR) |
-| tests | Pest (or PHPUnit), ParaTest, Deptrac for the architecture, Infection for mutations |
-| tooling | Composer, Pint for format, Sail or the house Compose |
+| language | PHP 8.3 or newer, `declare(strict_types=1)`, Larastan at level 8 (a house choice; the scale goes to 10) |
+| frame | Laravel 13 (`^13.0`); Sanctum in SPA mode (session cookie, `statefulApi()`) for the house React front, tokens only for machine clients; Form Requests, Policies |
+| contract | Scramble generates OpenAPI 3.1 from the code without annotations; the web client is generated from it |
+| persistence | Eloquent with `Model::shouldBeStrict(! app()->isProduction())` (no lazy loading, no silently discarded or missing attribute); migrations in `database/migrations`; Postgres |
+| web | the house React front through the API, or Inertia 3 with React 19 from the official starter kit when one deployable is wanted (ADR); Breeze and Jetstream are no longer updated |
+| tests | Pest 5 (`--parallel`, `--mutate --min=60`, `--type-coverage --min=100`, arch presets), Deptrac or Pest's `arch()` for the architecture |
+| tooling | Composer, Pint, Laravel Boost (`boost:install`; house rules in `.ai/guidelines/`), Sail or the house Compose |
 
 ## Layout
 
@@ -40,16 +40,21 @@ with a Form Request, call an Action, return a Resource.
   a response is refused by a test). Deptrac layers: Http, Domain,
   Infrastructure, with the allowed directions.
 - **Eloquent, not raw**: `DB::raw` and `DB::select` only by ADR. Eager
-  loading on every list (`with()`), `Model::preventLazyLoading()` on in
-  non-production so an N+1 throws in tests.
+  loading on every list (`with()`); `shouldBeStrict` makes an N+1 throw in
+  tests. Never `automaticallyEagerLoadRelationships()`: it hides the N+1
+  the test must catch.
 - **Migrations** never edited once applied; `migrate --pretend` in the gate
   shows what a new one does. `Schema` with foreign keys and delete rules
   written out.
-- **Endpoint protection**: `auth:sanctum` on the API group, a Policy on
-  every resource (`authorizeResource` or explicit `authorize()` in each
-  Form Request); routes outside the group carry a `public` middleware that
-  logs the reason. A test iterates `Route::getRoutes()` and refuses a route
-  without auth or the public marker.
+- **Endpoint protection**: `auth:sanctum` on the API group; authorization
+  per action with `#[Authorize('update', 'post')]`, `->can()` on the route
+  or `Gate::authorize`, and a Form Request whose `authorize()` is written
+  (absent, the request is authorized). Policies are registered explicitly
+  (`#[UsePolicy(PostPolicy::class)]` on the model or `Gate::policy`),
+  because discovery does not find them in feature folders. Routes outside
+  the group carry a `public` middleware that logs the reason. A test
+  iterates `Route::getRoutes()` and refuses a route without auth or the
+  public marker. `RateLimiter::for` with a limiter per plan on the group.
 - **Entitlements**: a `PlanPolicy` reads the plan's rights from the
   database; query scopes take the reader. Cache keys include the account.
 - **Clock**: `Carbon::setTestNow()` in tests; production code asks an
@@ -59,7 +64,17 @@ with a Form Request, call an Action, return a Resource.
   implementation under `APP_ENV=local`.
 - **Errors**: the exception handler renders problem details; `APP_DEBUG`
   off outside local.
-- **Mass assignment**: `$fillable` on every model, never `$guarded = []`.
+- **Mass assignment**: `#[Fillable([...])]` (or `$fillable`) on every
+  model, never `#[Unguarded]`, `$guarded = []` or a global
+  `Model::unguard()`. `shouldBeStrict` refuses a discarded attribute.
+- **Queues**: `#[Tries]`, `#[Backoff]`, `#[Timeout]` on jobs, routing in
+  one place with `Queue::route()`, Horizon when Redis. Pennant for the
+  flags of a plan.
+- **CSRF**: the `PreventRequestForgery` origin check of 13, tested with the
+  SPA's origin.
+- **Conventions** (Spatie's guidelines): kebab-case URLs, camelCase route
+  names, validation rules as arrays, plural resource controllers with the
+  CRUD methods only.
 - **Seed**: a seeder reads `accounts.csv`, refuses when `APP_URL` is not
   local, behind `SEED_ENABLED`.
 
@@ -68,18 +83,24 @@ with a Form Request, call an Action, return a Resource.
 - **Pest** feature tests through the HTTP kernel as each plan and as a
   visitor; unit tests on Actions.
 - **Protection tests** from the route list.
-- **Deptrac** in the gate; **Infection** on the Actions of the core
-  features, MSI 60 % or more, on the slice's final commit.
+- **Architecture**: Pest `arch()->preset()->laravel()`, `->security()`,
+  `->strict()`, plus `expect('App\\Features\\X')->not->toUse(...)` between
+  features; Deptrac when the layers need a drawing. **Mutations** with
+  `pest --mutate --min=60 --parallel` on the Actions of the core features,
+  on the slice's final commit. **Type coverage** 100 %.
 - **Parallel budget** (`test-speed.md`): `php artisan test --parallel
-  --processes=$ATELIER_GRADLE_FORKS` (ParaTest creates a database per
-  process, `<db>_test_1`...). `RefreshDatabase` per test; tests that touch
-  the cache or `Carbon::setTestNow()` reset in `tearDown`.
+  --processes=$ATELIER_GRADLE_FORKS --recreate-databases` (needs
+  `brianium/paratest`; one database per process, `<db>_test_<token>`;
+  `ParallelTesting::token()` prefixes cache keys and files).
+  `RefreshDatabase` per test; tests that touch the cache or
+  `Carbon::setTestNow()` reset in `tearDown`.
 
 ## Gates in order
 
-`vendor/bin/pint --test && vendor/bin/phpstan analyse` → `php artisan test
+`vendor/bin/pint --test && vendor/bin/phpstan analyse` → `php artisan
+config:cache` (breaks any `env()` outside `config/`) → `php artisan test
 --parallel` → `php artisan route:list --json` protection check and the
-OpenAPI generation → front gates.
+Scramble document → front gates.
 
 ## Traps that cost a round
 

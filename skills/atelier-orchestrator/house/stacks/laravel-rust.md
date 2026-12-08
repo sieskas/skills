@@ -15,14 +15,14 @@ vocabulary on purpose.
 | piece | choice |
 | --- | --- |
 | toolchain | Rust 1.99 or newer (rustup), stable; `cargo clippy -D warnings`, `cargo fmt --check` |
-| frame | crate `laravel-rust` with the `database-postgres` feature; the `laravel` CLI (`laravel new <app> --rust`, `laravel dev`) |
-| persistence | the framework's models (`#[model]`, `#[belongs_to]`, `#[has_many]`), its schema builder and migrations in Rust; Postgres (default), SQLite or MySQL by feature |
-| validation and authorization | `#[laravel::input]` structs with `#[validate(...)]` and a mandatory authorization (`anyone`, `authenticated` or an `authorize` fn): a handler without one does not compile |
+| frame | crate `laravel-rust` (MIT; pin the exact 0.x version, read `UPGRADE.md` of `laravel/rust-framework` at every bump) with the `database-postgres` feature; the `laravel` CLI (`laravel new <app> --rust`, `laravel dev`, `laravel route:list --json`) |
+| persistence | the framework's models (`#[model]`, `#[belongs_to]`, `#[has_many]`) over SQLx, its schema builder and forward-only migrations in Rust; Postgres (default), SQLite, MySQL or MariaDB by feature |
+| validation and authorization | `#[laravel::input]` structs with `#[validate(...)]`: an input must declare `anyone`, `authenticated` or `authorize(Policy::m, route("post"))` or it does not compile. A handler without an input (a GET) has no such guarantee: it needs the `Authenticate` middleware or `user.authorize(...)` |
 | web | Inertia with the house React front, or the framework's views; Vite started by `laravel dev` |
 | jobs | `Queueable` structs with a `#[job]` block; database, Redis or SQS queue |
-| contract | the framework's typed routes (`route!(posts::show, &post)`); the OpenAPI document generated from the handlers' input and output types, or by hand until the framework exposes one (ADR) |
-| tests | `#[laravel::test]` (an isolated in-memory app with a controllable clock and fakes), `cargo nextest` as the runner, `cargo-mutants` for mutations |
-| local run | `laravel dev` (app, worker and Vite on 127.0.0.1:8000) with the house Compose for Postgres and the mail catcher |
+| contract | the framework's typed routes (`route!(posts::show, &post)`); no official OpenAPI generator in the beta: a community crate (`laravel-openapi`) or a hand-kept document, by ADR, until the framework ships one |
+| tests | `#[laravel::test]` (an isolated app; cache, session and queue in memory; `refresh_database` gives each test a numbered copy of the database, `laravel_test_1`..., rolled back at the end; `app.travel()` and `freeze_time()` for the clock; fakes for mail, queue, HTTP client, events, storage; `app.swap()` for a port), `cargo test` or `cargo nextest`, `cargo-mutants` for mutations |
+| local run | `laravel dev` (app, worker and Vite on 127.0.0.1:8000) with the house Compose for Postgres and the mail catcher; `database/seeders` and `migrate:fresh --seed` |
 
 ## Layout
 
@@ -33,79 +33,103 @@ backend/
   src/routes/{web,api,channels}.rs
   src/http/handlers/<feature>/   one module per feature: handlers, inputs, responses
   src/<feature>/              models, actions (the business), policies, jobs of one feature
-  src/shared/                 clock, entitlements, errors, ports to external systems
+  src/shared/                 entitlements, errors, ports to external systems
+  src/lib.rs                  lib name `app`; declares every module (an undeclared module is silently ignored)
   src/config/
   database/migrations/        Rust files, compiled into the binary
   resources/views/            when the framework renders pages
   storage/app/
 ```
 
-The framework's default puts handlers under `src/http/handlers/`; the
-house adds one module per feature for the business (actions, models,
-policies) so a handler stays thin: validate through its input struct, call
-an action, return a response. Dependencies between feature modules go
-through `shared` or an action's public function; `cargo-modules` or a
-grep in the gate refuses `use crate::<other feature>::models`.
+The framework's default puts handlers under `src/http/handlers/`; feature
+modules (`src/billing/`) are admitted by the docs, and the house uses them
+for the business (actions, models, policies) so a handler stays thin:
+validate through its input struct, call an action, return a response.
+Attribute discovery (`#[model]`, `#[job]`, `#[singleton]`) works in the
+modules `lib.rs` declares. Dependencies between feature modules go
+through `shared` or an action's public function; a grep in the gate
+refuses `use crate::<other feature>::models`. Each new app ships with
+`AGENTS.md`, `CLAUDE.md`, `.agents/skills/` and the docs of the locked
+version: the house rules are added to them, never against them.
 
 ## Rules of the house, in Laravel Rust terms
 
-- **Layers**: handler → action → model and ports. A model never leaves as
-  JSON; a response struct does. Relations are loaded with `with()`, never
-  lazily: the framework has no hidden lazy loading, so an N+1 is a missing
-  `with()` and a test on each list endpoint counts queries through the
-  framework's query log or `tracing`.
+- **Layers**: handler → action → model and ports. `#[model]` derives
+  `Serialize`, so a model can leave as JSON by accident: responses are
+  their own structs, and `#[serde(skip)]` hides what must not travel
+  (`PasswordHash`, `RememberToken` and `Encrypted<T>` refuse serialisation
+  at compile time). Relations are loaded with `with()`; an unloaded one
+  panics (`is_loaded()`, `try_loaded()`), but `post.comments()` in a loop
+  is still an N+1: a test on each list endpoint counts queries with
+  `db::listen`.
 - **Persistence through the models and the schema builder**; `db::query!`
-  (bound parameters) only where an ADR allows it. Transactions on Postgres
-  and SQLite for multi-table writes.
-- **Migrations** are Rust files in `database/migrations/`, compiled in,
-  never edited once applied; `migrate` runs on the binary without the
-  sources, so the deploy step is the binary itself, once, not one per
-  instance.
-- **Endpoint protection**: the compiler enforces that every input has an
-  authorization. The house forbids `anyone` outside `routes/web.rs` public
-  pages: a test lists the routes whose input is `anyone` and compares with
-  the public list in `docs/house/`. Policies live with the feature.
+  binds parameters but is not checked against the schema at compile time,
+  so it is allowed only where an ADR says. `db::transaction` for
+  multi-table writes (automatic on Postgres and SQLite, explicit on
+  MySQL). `task::spawn` inside a transaction fails; use `laravel::task`
+  (`spawn`, `spawn_blocking`), never raw Tokio tasks, which lose the
+  framework's context.
+- **Migrations** are forward-only Rust files, flat in
+  `database/migrations/` (sub-folders are ignored), compiled in, never
+  edited once applied: a mistake is a new migration. `./app migrate
+  --force` runs from one server, once (there is no lock), in the deploy
+  step.
+- **Endpoint protection**: every input declares its authorization or does
+  not compile; every handler without an input is behind `Authenticate`.
+  `api.rs` is only stateless and prefixed `/api`, not authenticated by
+  itself: API tokens need a house `RequestGuard` mounted with
+  `Authenticate::via::<Guard>()`. A test reads `laravel route:list --json
+  -v` (middlewares) and greps the inputs for `anyone`, and compares both
+  with the public list in `docs/house/`. Policies live with the feature.
 - **Entitlements**: a `PlanPolicy` in `shared` reads the plan's rights from
   the database; actions take the reader's scope; model queries filter on
   it. Cache keys include the account.
-- **Clock**: the framework's controllable clock in tests; production code
-  asks the injected clock, never `std::time::SystemTime::now()` or
-  `chrono::Utc::now()` directly (clippy `disallowed_methods`).
-- **Ports**: traits in `shared`, synthetic implementations chosen by
-  configuration under the local environment; synthetic data flagged in the
-  responses.
+- **Clock**: `laravel::now()` and the `laravel::time` types (`Timestamp`,
+  `ZonedDateTime`) everywhere, controlled in tests by `app.travel()` and
+  `freeze_time()`; `std::time::SystemTime::now()` and chrono are refused by
+  clippy `disallowed_methods`.
+- **Ports**: traits in `shared`, bound as `#[singleton]` or `#[bind]`
+  services and injected as `Inject<dyn Trait>`; synthetic implementations
+  chosen by configuration under the local environment, swapped in tests
+  with `app.swap()`; synthetic data flagged in the responses.
 - **Errors**: domain errors as enums (`thiserror`), mapped once to problem
   details; no `unwrap()` outside tests (`clippy::unwrap_used`).
 - **Blocking work** (bcrypt is already on Tokio's blocking pool) goes
   through `spawn_blocking`; nothing synchronous on the async runtime.
 - **Configuration**: `.env` locally only, typed config in `src/config/`,
-  secrets from the environment; `secrecy` for values that must not be
-  logged.
-- **Seed**: a console command reads `accounts.csv`, refuses when the app
-  URL is not local, behind `SEED_ENABLED`.
-- **Health**: `/up` through `.health("/up")`, used by Compose and the
-  measurer's ready check.
+  secrets from the environment; `Password` is redacted in logs by the
+  framework.
+- **Seed**: a seeder in `database/seeders` reads `accounts.csv`
+  (`migrate:fresh --seed`, `seed_once` in tests), refuses when the app URL
+  is not local, behind `SEED_ENABLED`.
+- **Health**: `/up` through `.health("/up")` answers 200 once booted and
+  does not touch the database; a `booted` hook runs `SELECT 1` when
+  Compose must wait for Postgres.
+- **Deployment**: the binary plus `public/`, `resources/views/`,
+  `storage/` (and `bootstrap/ssr/` with Inertia SSR); in a container
+  `SERVER_HOST=0.0.0.0` and `trust_proxies`; graceful stop on SIGTERM
+  (`SERVER_SHUTDOWN_TIMEOUT`, 20 s); `queue:work` restarted at every
+  deploy.
 
 ## Tests
 
-- **`#[laravel::test]`** for handlers and actions: the isolated app, fakes
-  for mail, queue and ports, the fixed clock; as each plan and as a
+- **`#[laravel::test]`** for handlers and actions: the isolated app, the
+  fakes, `freeze_time()`, `refresh_database`; as each plan and as a
   visitor.
-- **Protection tests** over the route list and the input authorizations.
+- **Protection tests** over `route:list --json -v` and the inputs'
+  authorizations.
 - **Mutations** with `cargo-mutants` on the actions of the core features,
   60 % caught or more, on the slice's final commit.
 - **Parallel budget** (`test-speed.md`): `cargo nextest run --test-threads
-  $ATELIER_JUNIT_PARALLELISM`; the framework's tests run in memory, so the
-  database is the shared resource: one database or schema per test
-  process, named after the worker, until the framework documents its own
-  parallel scheme (not documented in the beta). `cargo build -j
-  $ATELIER_GRADLE_FORKS`.
+  $ATELIER_JUNIT_PARALLELISM`; `refresh_database` gives each test its own
+  numbered database, so the database user must be allowed to create
+  databases. `cargo build -j $ATELIER_GRADLE_FORKS`.
 
 ## Gates in order
 
 `cargo fmt --check && cargo clippy --all-targets -D warnings` → `cargo
-nextest run` → `cargo build --release` (size noted) → migration dry run on
-a fresh database → the protection list → front gates.
+nextest run` → `cargo build --release` (size noted) → `migrate` on a fresh
+database (there is no `--pretend`) → the protection list → front gates.
 
 ## Traps that cost a round
 
@@ -116,7 +140,10 @@ a fresh database → the protection list → front gates.
 - Business in a job's `handle` that is not also an action: untested, and
   the model it receives is reloaded by primary key, so stale assumptions
   about its fields.
-- Public pages in `routes/api.rs`: the API group is authenticated by
-  construction; a public endpoint is a web route with its reason.
-- Compile times: a workspace with the business in its own crate keeps a
-  handler change from rebuilding everything; `sccache` within the budget.
+- A GET handler with no input and no `Authenticate`: nothing protects it,
+  and the compiler says nothing.
+- A module written and not declared in `lib.rs`: its models and jobs are
+  silently absent.
+- Compile times: `sccache` within the budget; a split into crates is not
+  documented by the framework, so it is an ADR with a test that discovery
+  still works.

@@ -13,8 +13,10 @@ rule first, are in `databases.md`.
   (`uuidv7()` from Postgres 18, `gen_random_uuid()` before, or the
   application's UUIDv7), `jsonb` for the flexible part, `boolean` not
   `char(1)`. The wiki page "Don't Do This" is the reference for the rest.
-- Enumerations as a lookup table or a `CHECK`, not a Postgres `enum`
-  (renaming and removing values is painful).
+- Enumerations as a lookup table or a `CHECK`, not a Postgres `enum` (a
+  value can be renamed since 10, but never removed).
+- Version: 18 at least for a new base (19 was released in November 2026;
+  take it after its first minor).
 - Row-level security when more than one tenant shares tables and the
   stack sets the reader on the connection (`SET LOCAL app.account_id`);
   otherwise the filter in the data layer, tested as each plan.
@@ -37,23 +39,39 @@ rule first, are in `databases.md`.
 - **Partial indexes** for the rare state (`WHERE status = 'open'`) instead
   of an index on `status`.
 - **Unique indexes are constraints**; they stay even with zero scans.
+- **HOT updates**: an update that touches no indexed column and finds room
+  in the page writes no index at all. Watch `n_tup_hot_upd` against
+  `n_tup_upd` on the hot tables; `fillfactor` under 100 on tables updated
+  often; and no index on a column that changes often without a proven
+  read.
 - **Finding the dead ones**: `pg_stat_user_indexes` where `idx_scan = 0`
   and not `indisunique`, over a window that includes the replicas and a
-  full business cycle; `last_idx_scan` (Postgres 16+) says when it was
-  last used. Drop with `DROP INDEX CONCURRENTLY`. Duplicate indexes (same
-  leading columns) are found with the catalogue query from the Postgres
-  wiki and reviewed by a person.
-- **Create with `CREATE INDEX CONCURRENTLY`** in its own migration
-  (no transaction); the migration tool must support it (Flyway: a
-  non-transactional migration, Alembic `autocommit_block`, EF Core
-  `migrationBuilder.Sql` with `suppressTransaction`).
-- **`EXPLAIN (ANALYZE, BUFFERS)` on every list endpoint** over seeded data
-  of realistic size before the slice closes; the plan in the notes.
+  full business cycle; `last_idx_scan` (16+) says when it was last used,
+  `stats_reset` (19) when the window started. Drop with `DROP INDEX
+  CONCURRENTLY`. Duplicate indexes (same leading columns) are found with
+  the catalogue query from the Postgres wiki and reviewed by a person.
+- **Create with `CREATE INDEX CONCURRENTLY`** in its own migration (no
+  transaction); the migration tool must support it (Flyway: a
+  non-transactional migration and `postgresql.transactional.lock=false`,
+  Alembic `autocommit_block`, EF Core `migrationBuilder.Sql` with
+  `suppressTransaction` or Npgsql's `IsCreatedConcurrently()`, checking
+  the generated script leaves the transaction). A failed concurrent build
+  leaves an invalid index (`NOT indisvalid`) that costs every write: drop
+  it concurrently and rerun.
+- **`EXPLAIN (ANALYZE, WAL)` on every list endpoint** over seeded data of
+  realistic size before the slice closes (18 includes `BUFFERS` by
+  default); the plan in the notes, the write cost next to it.
 
 ## Settings the application sets
 
 - `statement_timeout` and `idle_in_transaction_session_timeout` on the
-  application's role, so a forgotten transaction cannot hold a lock.
+  application's role, so a forgotten transaction cannot hold a lock; a
+  short `lock_timeout` with a retry on every DDL migration, so a migration
+  waits behind a long query instead of queueing every request behind
+  itself.
+- Constraints on live tables are added `NOT VALID` then `VALIDATE
+  CONSTRAINT` (18: `NOT NULL NOT VALID` too), so the table is not locked
+  for the scan.
 - Connection pool sized from the budget: processes times per-process pool
   under `max_connections`; PgBouncer in transaction mode when several
   instances run.
@@ -70,7 +88,8 @@ rule first, are in `databases.md`.
 - Major version upgrades by logical replication or `pg_upgrade`, rehearsed
   on a copy.
 - `VACUUM` is autovacuum's job; a table that bloats has a write pattern to
-  fix, or `pg_repack` once, with the reason.
+  fix, or one `REPACK CONCURRENTLY` (native in 19; `pg_repack` before),
+  with the reason.
 - Extensions by ADR: `pg_trgm` before a search engine, `pgvector` before a
   vector database, `pg_cron` before a scheduler service.
 

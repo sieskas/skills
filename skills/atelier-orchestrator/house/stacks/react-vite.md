@@ -9,15 +9,15 @@ the server (a public site, search engines, first paint on slow phones) see
 
 | piece | choice |
 | --- | --- |
-| language | TypeScript, `strict`, no `any` in application code |
-| build | Vite; one route table with `React.lazy` imports |
-| routing | React Router (data routers) or TanStack Router |
-| server state | TanStack Query, one client, keys per resource and reader |
-| forms | React Hook Form with Zod schemas shared with the generated types |
-| styling | Tailwind with the theme's tokens; components from one library (shadcn/ui or the house's) |
+| language | TypeScript `strict`, no `any` in application code; React 19.2 or newer (19.2.3 at least, a security fix) |
+| build | Vite 8 (Rolldown); one route table with `lazy()` imports; React Compiler on (`@vitejs/plugin-react` 6 with the compiler preset), so no manual `useMemo`/`useCallback` by default and `eslint-plugin-react-hooks` `recommended-latest` |
+| routing | React Router 8 in data mode (imports from `react-router`, ESM only) or TanStack Router 1; the route loader calls `queryClient.ensureQueryData` and the page uses `useSuspenseQuery` with a Suspense and an error boundary per route, so no request waterfall |
+| server state | TanStack Query 5, one client, keys per resource and reader |
+| forms and mutations | React Hook Form with Zod schemas shared with the generated types; `useActionState` and `useOptimistic` for mutations |
+| styling | Tailwind 4 configured in CSS (`@theme`, `@source`; a JS config only through an explicit `@config`), tokens as CSS variables; components from one library (shadcn/ui or the house's) |
 | i18n | react-i18next, one JSON per language, keys namespaced per feature |
 | API client | generated from the backend's `openapi.json` (openapi-typescript or Orval); never edited |
-| tests | Vitest and Testing Library for units, Playwright for end-to-end, ESLint boundaries for the architecture |
+| lint and tests | ESLint 10 (flat config only, `eslint.config.js`); Vitest 4 and Testing Library for units, Vitest Browser Mode (`@vitest/browser-playwright`) for components that depend on layout or focus; Playwright for end-to-end; ESLint boundaries for the architecture |
 
 ## Layout
 
@@ -46,7 +46,7 @@ feature's components.
 - **Lazy routes, measured first load.** The route table imports every page
   with `lazy()`. `vite build` writes the manifest; a script fails the build
   when the entry chunk and its CSS exceed the ceiling in `CLAUDE.md`
-  (`rollup-plugin-visualizer` to find what grew).
+  (Vite 8's devtools or a Rolldown-compatible analyzer to find what grew).
 - **Reserved slots.** Anything that loads after the page (assistant,
   notification bell, charts) has a container with its final size, so the
   layout does not shift; a Playwright spec asserts CLS under 0.1 per page.
@@ -57,9 +57,13 @@ feature's components.
 - **Every string is a key.** `t('reports.title')`; a test loads every
   language file and fails on a missing or extra key. Product words come from
   the terminology file; a lint rule flags literal JSX text.
-- **Design tokens.** Tailwind reads the theme; no hex, no arbitrary px in
-  components (`tailwind.config` `theme` only, `eslint-plugin-tailwindcss`
-  with `no-arbitrary-value`).
+- **Design tokens.** Tailwind reads the theme declared in CSS (`@theme`);
+  no hex, no arbitrary px in components: `eslint-plugin-tailwindcss` (its
+  v4 branch, `settings.tailwindcss.cssConfigPath` pointing at the CSS file)
+  with `no-arbitrary-value` enabled explicitly, it is not in `recommended`.
+- **Nothing secret in the bundle.** Every `VITE_*` variable ships to the
+  browser. The session lives in an `HttpOnly`, `SameSite` cookie, never in
+  `localStorage`; CSP and security headers are set by the static server.
 - **One layout owns the chrome.** Pages render inside it and never
   re-create the header, the container width or the page title block.
 - **Accessibility is a gate**: labels on every control, focus order,
@@ -98,6 +102,10 @@ grading.
   pull a whole feature into the first load.
 - A date formatted without the reader's locale and time zone; use `Intl`
   through one helper.
-- Tailwind classes built by string concatenation: the purge drops them.
+- Tailwind classes built by string concatenation: source detection never
+  sees them, so they are not generated (`@source inline()` for a real
+  dynamic list).
+- `useMemo` and `useCallback` sprinkled by habit with the compiler on:
+  noise, and the lint rules of the compiler flag what it cannot optimise.
 - Testing implementation (`state`, a hook's internals) instead of what the
   reader sees; such tests break on every refactor and catch nothing.
