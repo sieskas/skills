@@ -149,6 +149,10 @@ at intake and write it in `STATE.md`.
    application branch moves only after that.
 9. **Report and demo.** One report: what passes, what does not, what was not
    verified. Then a live demo script (`atelier-demo`).
+10. **Retrospective**, with `loop/retro.md`: the batch's three numbers
+    (owner interventions, cost per round, rounds to the bar), what the pack
+    should have known, what rule enters and what rule retires. By hand,
+    from the files, with the owner.
 
 For what comes back in every product, follow the recipes:
 `recipes/landing-page.md`, `recipes/reports.md` and
@@ -180,6 +184,10 @@ Two more rounds of layout work will not make 800 px fit in 700.
   that dies resumes from the files, not from memory.
 - **A report is a claim.** Before you tell the owner something is done, read
   the diff or run the gate yourself. Say plainly what you did not check.
+- **Count what the owner had to say.** Every question outside intake,
+  correction or escalated decision is one line in `STATE.md` under
+  `## Retro`, when it happens. It is the pack's measure of autonomy
+  (`loop/retro.md`).
 - **Agents stall silently.** A usage limit or a hung browser looks like
   work. Every brief asks for a line in `STATE.md` at each step with the time;
   if the last line is older than the step should take, look.
@@ -205,6 +213,7 @@ Two more rounds of layout work will not make 800 px fit in 700.
 | `loop/cost-and-speed.md` | planning a loop, or when a round takes over an hour |
 | `loop/final-verification.md` | everything is merged and the application branch is about to move |
 | `loop/context.md` | briefing or replacing a session, after a compaction |
+| `loop/retro.md` | closing a batch; before changing a house rule |
 | `house/architecture.md` | setting the house, reviewing a design |
 | `house/quality-bar.md` | writing gates and briefs |
 | `house/test-speed.md` | setting the test budget, a suite that is slow or flaky in parallel |

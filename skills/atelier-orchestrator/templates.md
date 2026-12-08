@@ -117,6 +117,13 @@ Phase: <building | finishing | last round>. Pages cleared: <...>.
 
 ## Round durations
 <round, minutes, tokens if known>
+
+## Retro
+Owner interventions (one line each, when it happens):
+- 15:10 question: which plan sees the export button (intake gap)
+- 16:40 correction: dates in the reader's time zone, not UTC (house rule missing)
+Rounds to the bar: <page or feature: N>
+Round-1 defects by cause: <rule missing | rule not followed | brief silent | judge vs owner | owner's decision>
 ```
 
 ## ESCALATION.md

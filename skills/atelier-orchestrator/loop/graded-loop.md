@@ -114,6 +114,8 @@ A loop that only leaves a score has taught nothing. Before closing it:
   recipe when the same kind of product comes again.
 - **Record the cost**: rounds, minutes, tokens, against the gain in score,
   in `STATE.md`. The next grid's round limit and budget come from there.
+- **Tag each round-1 defect with its cause** in `STATE.md` under `## Retro`;
+  the batch retrospective (`loop/retro.md`) reads it.
 
 ## Severity
 
