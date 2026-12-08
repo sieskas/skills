@@ -110,6 +110,29 @@ that only one or two do well (an opening), and three visual clichés to
 avoid because every competitor already looks like that. No screenshot is
 copied into the project: the notes describe, the links point.
 
+## Step 2c: what "modern and friendly" means this year
+
+One file, `docs/discovery/0N-design-<year>.md`, in three parts, every
+claim sourced and dated:
+
+1. **The year's standard for a B2B tool**, from design publications and
+   platform guidelines of the last eighteen months (Nielsen Norman Group,
+   the platform HIGs, WCAG and the accessibility laws in force, the
+   design writing of the tools buyers admire): density, type, grounds and
+   accents, dark mode, motion and reduced motion, skeletons and optimistic
+   updates, keyboard and command palette, inline editing, one-tap actions
+   on a phone, magic links. For each: what it is, why it reads as current,
+   one line on how it applies to this product. Then the clichés that now
+   read as generated or dated, with a source where one exists.
+2. **The category's interfaces, analysed**: how the competitors of step 2b
+   and the general tools people admire in the same job draw the main
+   screen and the second persona's phone view; five patterns that are the
+   category's standard, three openings nobody does well, three things to
+   avoid.
+3. **Eight to twelve design principles for this product**, one sentence
+   each, each tied to a source above. `atelier-design` builds its
+   directions on them and the evaluators' grid cites them.
+
 ## Step 3: buyers, and whether they would pay
 
 Three buyer types at most. For each: the job they hire the product for,
@@ -207,7 +230,8 @@ before the brief goes out.
   as dated notes under `market/`, raw captures under `sources/`, the plans
   under `product/`.
 - **To the design step** (`atelier-design`): the brief, the three
-  personas and the visual references of step 2b. Nothing is coded before
+  personas, the visual references of step 2b and the design notes of
+  step 2c. Nothing is coded before
   the owner has chosen a direction there.
 - **To the orchestrator** (`atelier-orchestrator`): a filled draft of its
   intake file with the buyers, the plans, the languages, what must never

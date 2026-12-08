@@ -127,8 +127,9 @@ at intake and write it in `STATE.md`.
    buyers, plans or price), run `atelier-discovery`: it hands you a filled
    draft of the intake and the visual references. Then run
    `atelier-design`: two or three directions on a design canvas, the
-   owner picks one, and `docs/design/DIRECTION.md` is written. No brief is
-   written before that file exists; a builder that invents the look
+   owner picks one, five or six reference screens are drawn in it, and
+   `docs/design/DIRECTION.md` is written. No brief is written before that
+   file and those screens exist; a builder that invents the look
    produces the median, and a redesign on running code costs a round.
 1. **Intake.** Ask every question the owner must answer, in one batch,
    before anything starts. The list is in `loop/intake.md`. After it you

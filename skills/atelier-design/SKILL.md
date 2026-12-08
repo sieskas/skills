@@ -9,8 +9,9 @@ description: >-
   the design spec (tokens, components, screen list) that the orchestrator's
   briefs point to. Use when the user says "propose mockups", "show me design
   options", "maquettes sur canevas", "before we code, what will it look like",
-  or between atelier-discovery and atelier-orchestrator. Second skill of the
-  atelier pack; nothing is coded before it ends.
+  or between atelier-discovery and atelier-orchestrator. Once a direction
+  is chosen it draws the five or six reference screens the builders code
+  from. Second skill of the atelier pack; nothing is coded before it ends.
 ---
 
 # atelier-design
@@ -33,6 +34,7 @@ choosing between coded ones costs a round.
 | the user stories or the idea | the owner | the screen list |
 | `docs/discovery/BRIEF.md` and the personas | `atelier-discovery` | who each screen serves, the moment that makes a visitor stop |
 | the visual references section | `atelier-discovery` step 2b | what buyers expect, what nobody does well, what to avoid |
+| the design notes of the year | `atelier-discovery` step 2c | what reads as current and friendly, the clichés, the product's design principles |
 | the stack and its constraints | the owner (intake question 9) | what the design may assume: server rendering, a component library, a phone-first view |
 | a design system, if the owner has one | `list` of the Design System type | exact tokens; otherwise a look is made |
 
@@ -102,11 +104,25 @@ the mix as a new row, do not argue.
 Nobody to ask: recommend one, build its spec as the default, say so in the
 spec's first line, and keep the others on the canvas.
 
-## Step 5: the spec, for the builders
+## Step 5: the reference screens
+
+Once a direction is chosen, draw it fully: five or six screens, the
+complete set a builder needs to start, on a new row of the same canvas.
+The screen list of step 1 plus the ones that complete the product's main
+jobs (an approval, an empty state, a phone flow of two screens, the page
+where a plan or a rule is decided). Each screen is finished enough to be
+coded from: every state it must have (empty, loading, error, locked by
+plan) is drawn or described in a sticky beside it; data is the personas';
+copy is final, in the product's language. The owner reviews this row
+once; the orchestrator's briefs then point to these screens by name, and
+the page judges compare the running page with them.
+
+## Step 6: the spec, for the builders
 
 `docs/design/DIRECTION.md`, one page, read by every builder brief:
 
-1. the chosen direction's name, the canvas link, the date;
+1. the chosen direction's name, the canvas link and the row of
+   reference screens, the date;
 2. tokens: colours with their contrast pairs, type scale, spacing scale,
    radius, shadows, motion durations; as a `tokens.json` beside it when
    the stack has a theme file (Tailwind theme, CSS variables);
@@ -124,8 +140,9 @@ file, not re-decided by a builder.
 
 ## Hand-off
 
-- **To the orchestrator**: `docs/design/DIRECTION.md` and `tokens.json`;
-  every brief that touches a screen names them.
+- **To the orchestrator**: `docs/design/DIRECTION.md`, `tokens.json`
+  and the five or six reference screens; every brief that touches a
+  screen names the one it builds. Development starts here, not before.
 - **To the evaluators**: the direction's name, so the page judge can say
   whether a page still looks like it; the clichés list, as defects.
 - **To the bible**: the canvas link and the decision, dated, under
