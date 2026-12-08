@@ -35,6 +35,17 @@ Run them in order; each one builds on the previous one's document.
 | [`claude-code-bridge`](./skills/claude-code-bridge/SKILL.md) 🇫🇷 | Delegates coding tasks from Antigravity to Claude Code (headless `claude.exe` with sessions resumable in Claude Desktop, or clipboard handoff). Includes a PowerShell helper script. |
 | [`fable-prompt-craft`](./skills/fable-prompt-craft/SKILL.md) 🇫🇷 | Crafts, optimizes, and audits prompts, multi-agent orchestrator briefs, autonomous loops (Ralph / Evaluator-Optimizer with circuit breakers), and `CLAUDE.md` / `SKILL.md` files calibrated for Claude Fable 5.2 (and Mythos 5.2). |
 
+## Atelier pack (orchestrator, builders, evaluators)
+
+One session plans and decides, coding agents build, separate evaluators grade against a frozen grid until the result clears the bar. Start with `atelier-orchestrator`.
+
+| Skill | Description |
+|---|---|
+| [`atelier-orchestrator`](./skills/atelier-orchestrator/SKILL.md) | Runs a product build as an orchestrator (Claude Fable): one batch of questions up front, slices briefed to coding agents, a graded loop that measures first and judges second, integration, report. Carries house rules for architecture, code, tests and interface quality, plus recipes for a reports feature and for accounts and settings. |
+| [`atelier-builder`](./skills/atelier-builder/SKILL.md) | Coding agent (Claude Opus): one vertical slice per brief, in its own worktree and local stack, gates run fastest first, progress written on disk, nothing weakened to pass. |
+| [`atelier-evaluator`](./skills/atelier-evaluator/SKILL.md) | Independent evaluators, one role per run: a scripted measurer (empty space, cut blocks, overflow, layout shift, tap targets), a judge that drives the running app, a comprehension reader, a hostile code judge and a performance check. |
+| [`atelier-demo`](./skills/atelier-demo/SKILL.md) | Live demo for a decision-maker: separate demo stack, written script, and a scenario replayed in a visible browser at human speed with a narration banner and checks. |
+
 ## Replica pack (clone an app, make it your own)
 
 | Skill | Description |

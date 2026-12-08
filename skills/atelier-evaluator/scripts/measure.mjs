@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+// Measures what a number can settle about a page, per route and viewport:
+// horizontal overflow, cumulative layout shift, console errors, the empty
+// share of each screen, blocks cut by a screen edge and small tap targets.
+// Usage: node measure.mjs --base URL --routes routes.json [--viewports WxH,...]
+//        [--out DIR] [--ready SELECTOR] [--header SELECTOR] [--blocks SELECTOR]
+//        [--channel chrome|msedge]
+
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((pairs, value, index, all) => {
+    if (value.startsWith('--')) pairs.push([value.slice(2), all[index + 1] ?? 'true']);
+    return pairs;
+  }, []),
+);
+
+if (!args.base || !args.routes) {
+  console.error('Usage: node measure.mjs --base URL --routes routes.json [--viewports 1440x900,390x844] [--out DIR]');
+  process.exit(2);
+}
+
+const base = args.base.replace(/\/$/, '');
+const routes = JSON.parse(readFileSync(args.routes, 'utf8'));
+const viewports = (args.viewports ?? '1440x900,820x1180,390x844').split(',').map((size) => {
+  const [width, height] = size.split('x').map(Number);
+  return { width, height };
+});
+const out = args.out ?? 'measure-out';
+const ready = args.ready;
+const headerSelector = args.header ?? 'header';
+const blockSelector = args.blocks ?? 'h1,h2,h3,section,article,table,figure,[data-block]';
+const limits = { cls: 0.1, empty: 0.35, tap: 44 };
+
+mkdirSync(out, { recursive: true });
+
+const inPage = ({ headerSelector, blockSelector, tapMin }) => {
+  const header = document.querySelector(headerSelector);
+  const headerStyle = header ? getComputedStyle(header).position : '';
+  const headerHeight = header && (headerStyle === 'sticky' || headerStyle === 'fixed')
+    ? Math.round(header.getBoundingClientRect().height)
+    : 0;
+  const viewHeight = window.innerHeight;
+  const screenHeight = viewHeight - headerHeight;
+  const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  const visible = (element) => {
+    const style = getComputedStyle(element);
+    if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
+
+  const covered = new Uint8Array(documentHeight + 1);
+  const mark = (rect) => {
+    const top = Math.max(0, Math.floor(rect.top + window.scrollY));
+    const bottom = Math.min(documentHeight, Math.ceil(rect.bottom + window.scrollY));
+    for (let y = top; y < bottom; y += 1) covered[y] = 1;
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.textContent.trim() || !node.parentElement || !visible(node.parentElement)) continue;
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) mark(rect);
+  }
+  for (const element of document.querySelectorAll('img,svg,canvas,video,input,select,textarea,button,iframe')) {
+    if (visible(element)) mark(element.getBoundingClientRect());
+  }
+
+  const screens = [];
+  for (let top = headerHeight; top < documentHeight; top += screenHeight) {
+    const bottom = Math.min(documentHeight, top + screenHeight);
+    let empty = 0;
+    let run = 0;
+    for (let y = top; y < bottom; y += 1) {
+      if (covered[y]) {
+        if (run >= 32) empty += run;
+        run = 0;
+      } else {
+        run += 1;
+      }
+    }
+    if (run >= 32) empty += run;
+    screens.push({ top, bottom, empty: Number((empty / Math.max(1, bottom - top)).toFixed(3)) });
+  }
+
+  const label = (element) => {
+    const text = (element.getAttribute('aria-label') || element.textContent || '').trim().replace(/\s+/g, ' ');
+    return `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''} ${text.slice(0, 50)}`.trim();
+  };
+  const cut = [];
+  for (const element of document.querySelectorAll(blockSelector)) {
+    if (!visible(element) || (header && header.contains(element))) continue;
+    const rect = element.getBoundingClientRect();
+    if (rect.height >= screenHeight) continue;
+    const top = rect.top + window.scrollY;
+    const bottom = rect.bottom + window.scrollY;
+    for (const [index, screen] of screens.entries()) {
+      if (screen.bottom >= documentHeight) continue;
+      if (top < screen.bottom - 2 && bottom > screen.bottom + 2) {
+        cut.push({ screen: index + 1, block: label(element), heading: /^h[1-6]$/i.test(element.tagName) });
+      }
+    }
+  }
+
+  const smallTargets = [];
+  if (window.innerWidth < 768) {
+    for (const element of document.querySelectorAll('a[href],button,input,select,textarea,[role="button"],[role="tab"],[role="menuitem"]')) {
+      if (!visible(element)) continue;
+      const rect = element.getBoundingClientRect();
+      const inline = element.tagName === 'A' && getComputedStyle(element).display === 'inline';
+      if (!inline && (rect.width < tapMin || rect.height < tapMin)) {
+        smallTargets.push(`${label(element)} ${Math.round(rect.width)}×${Math.round(rect.height)}`);
+      }
+    }
+  }
+
+  return {
+    headerHeight,
+    documentHeight,
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+    screens,
+    cut,
+    smallTargets,
+  };
+};
+
+const browser = await chromium.launch(args.channel ? { channel: args.channel } : {});
+const results = [];
+
+for (const route of routes) {
+  for (const viewport of viewports) {
+    const context = await browser.newContext({
+      viewport,
+      storageState: route.storage || undefined,
+      reducedMotion: 'reduce',
+    });
+    await context.addInitScript(() => {
+      window.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls += entry.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    const page = await context.newPage();
+    const consoleErrors = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 200));
+    });
+    page.on('pageerror', (error) => consoleErrors.push(String(error).slice(0, 200)));
+
+    const id = `${route.name}-${viewport.width}x${viewport.height}`;
+    const entry = { route: route.name, path: route.path, viewport: `${viewport.width}x${viewport.height}` };
+    try {
+      await page.goto(base + route.path, { waitUntil: 'load' });
+      if (ready) await page.waitForSelector(ready, { state: 'attached', timeout: 15000 });
+      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(600);
+      const measured = await page.evaluate(inPage, { headerSelector, blockSelector, tapMin: limits.tap });
+      const cls = Number((await page.evaluate(() => window.__cls)).toFixed(4));
+      await page.screenshot({ path: join(out, `${id}.jpg`), type: 'jpeg', quality: 60 });
+      Object.assign(entry, measured, {
+        cls,
+        consoleErrors,
+        worstEmpty: Math.max(0, ...measured.screens.slice(0, -1).map((screen) => screen.empty), measured.screens.length === 1 ? measured.screens[0].empty : 0),
+        screenshot: `${id}.jpg`,
+      });
+    } catch (error) {
+      entry.error = String(error).slice(0, 300);
+    }
+    results.push(entry);
+    await context.close();
+  }
+}
+
+await browser.close();
+writeFileSync(join(out, 'measure.json'), JSON.stringify({ base, limits, results }, null, 2));
+
+let hardFailures = 0;
+const flagged = new Set();
+console.log('route | viewport | overflow | CLS | worst empty | cut | small taps | console');
+console.log('--- | --- | --- | --- | --- | --- | --- | ---');
+for (const entry of results) {
+  if (entry.error) {
+    hardFailures += 1;
+    flagged.add(entry.route);
+    console.log(`${entry.route} | ${entry.viewport} | ERROR ${entry.error}`);
+    continue;
+  }
+  const hard = entry.overflow || entry.cls >= limits.cls || entry.consoleErrors.length > 0;
+  const soft = entry.worstEmpty > limits.empty || entry.cut.length > 0 || entry.smallTargets.length > 0;
+  if (hard) hardFailures += 1;
+  if (hard || soft) flagged.add(entry.route);
+  console.log(
+    `${entry.route} | ${entry.viewport} | ${entry.overflow ? 'YES' : 'no'} | ${entry.cls} | ${Math.round(entry.worstEmpty * 100)} % | ${entry.cut.length} | ${entry.smallTargets.length} | ${entry.consoleErrors.length}`,
+  );
+}
+console.log(`\nFlagged routes: ${[...flagged].join(', ') || 'none'}`);
+console.log(`Written: ${join(out, 'measure.json')}`);
+process.exit(hardFailures > 0 ? 1 : 0);

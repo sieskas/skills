@@ -1,0 +1,115 @@
+# Templates
+
+## Brief for a builder or an evaluator
+
+A brief is the only context the agent has. Point to files; do not retype
+them.
+
+```markdown
+GOAL
+<one paragraph: what exists when this is done, and for whom>
+
+DEFINITION OF DONE
+- <observable result 1>
+- <observable result 2>
+- every gate in docs/house/quality-bar.md green on the final commit
+- STATE.md says where things stand and what was not verified
+
+INPUTS
+- Rules: CLAUDE.md, docs/house/, docs/adr/
+- Scope: <files or folders you own>. Do not edit anything else.
+- Grid: <path>, read-only. Rubrics owned by the product owner are read-only.
+- Stack: <compose project>, ports <...>. Do not touch other stacks.
+- Already ruled out: <what was tried and why it failed>
+
+OPERATING RULES
+- You own the quality and coherence of what you touch, not only the diff.
+- Keep going until the definition of done holds. Stop only for a decision
+  that belongs to the owner; write it in STATE.md and continue on what does
+  not depend on it.
+- Verify real results (tests, build, a browser) before you say done.
+- Do not weaken a test, a threshold or the grid.
+- Add a timestamped line to STATE.md at each step.
+- Commit locally, messages starting with <prefix>. Never push.
+- One browser at a time. Close it between scripts.
+
+REPORT
+What changed, gate results with numbers, what you did not verify, what you
+recommend next.
+```
+
+## GRID.md
+
+```markdown
+# Grid: <scope>
+
+Frozen for this loop. Bar: 8 on every criterion for every page and tier, no
+open defect of severity 3 or 4. Round limit: 4.
+
+## Scope
+Pages: ...   Tiers: ...   Languages: ...
+Viewports, core: 1440×900, 820×1180, 390×844
+Viewports, full: + 1280×720, 1860×850, 1920×1080, 2560×1300, 200 % zoom
+
+## Measured criteria (script decides)
+| id | criterion | 10 | 8 | 5 | 2 |
+| m1 | horizontal overflow | none | none | at one extreme viewport | at a core viewport |
+| m2 | layout shift (CLS) | < 0.02 | < 0.1 | < 0.25 | ≥ 0.25 |
+| m3 | empty share of a screen | < 25 % | ≤ 35 % | ≤ 55 % | > 55 % |
+| m4 | blocks cut by a screen edge | 0 | 1, not a title | several | first screen cut |
+| m5 | small tap targets on phone | 0 | ≤ 2 | ≤ 6 | more |
+
+## Judged criteria (a person would have to look)
+| id | criterion | 10 | 8 | 5 | 2 |
+| j1 | understood in five seconds | ... |
+| j2 | hierarchy and finish | ... |
+| j3 | ergonomics and feedback | ... |
+| j4 | the moment that makes people stop | ... |
+
+## Personas
+<who uses it, played in turn>
+```
+
+## STATE.md
+
+```markdown
+# State: <loop>
+
+Resume point: round <N>, step <builder | gates | snapshot | measure | judge>,
+commit <hash>, snapshot on port <P>.
+
+## Log
+- 14:02 round 2 fixes committed <hash>
+- 14:20 gates green: backend 212/212, unit 64/64, e2e 98/98, bundle 141/150 KB
+- 14:24 snapshot served on 4300
+- 14:31 measurer done, 6 pages flagged
+
+## Inherited
+<failures that exist on the base commit, and who fixes them>
+
+## Open decisions for the owner
+<parked escalations>
+
+## Round durations
+<round, minutes, tokens if known>
+```
+
+## ESCALATION.md
+
+```markdown
+# Escalation: <one line>
+
+Problem: <what does not move, with the numbers>
+Seen in: round <N-1> and round <N>
+Tried: <what, and what it changed>
+Cause: <why another round will not fix it>
+
+Options
+1. <option> — cost, what the reader gains and loses
+2. <option> — ...
+3. Accept as is — what stays below the bar
+
+Recommendation: <one option and why>
+Loop stopped at commit <hash>. Nothing else is blocked / these steps are
+blocked: <...>
+```
