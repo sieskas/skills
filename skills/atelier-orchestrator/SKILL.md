@@ -31,13 +31,84 @@ An evaluator that saw the code forgives what the screen does not show.
 | --- | --- | --- | --- |
 | orchestrator (you) | Claude Fable | medium | briefs, grids, state, decisions, ADR proposals |
 | builder | Claude Opus | medium, high for design-heavy slices | code, tests, migrations, ADRs |
-| measurer | Claude Sonnet | low | measurement JSON, screenshots |
-| judge | Claude Opus | medium | scores and defects |
+| measurer | a script, run by a Sonnet session | low | measurement JSON, screenshots |
+| page judge | Claude Opus, one per page | medium | scores and defects for its page |
+| consistency judge | Claude Opus, one, last round | medium | what differs between pages |
 | reader | Claude Sonnet | low | comprehension answers |
 
-Set effort with the harness parameter, not with words in a prompt. At most
-two heavy jobs at once, and one browser per loop: two browser loops on one
-laptop slow each other more than they save.
+Set effort with the harness parameter, not with words in a prompt.
+
+## Sessions, not hidden subagents
+
+Every builder and every judge is its own session, started and followed by
+you. The owner can open any of them, read what it is doing, steer it or
+stop it; a subagent buried in your context gives none of that.
+
+- **Building: one feature, one owner session**, in its own worktree with
+  its own stack, named after the feature. It owns the feature end to end:
+  migration, service, plan rules, e-mails, pages, tests.
+- **Finishing: one page, one owner session**, plus one owner of the shared
+  base (layout, header, common components, theme, translations). See
+  "Who owns what, and when" below.
+- At most three owner sessions working at once, in either phase.
+- **One page, one judge session**, fresh, on the snapshot. An owner never
+  judges its own page. It shares the
+  checkout read-only and writes only its own `round-N/<page>.md`. At most
+  two judges, so two browsers, at the same time; queue the rest.
+- **You keep the list.** `STATE.md` holds one line per session: name, id,
+  role, scope, state, last report. Follow-ups go to the session that has the
+  context, never to a new one.
+- **A session's note is a report, not proof.** Read its diff or its round
+  file before you count it.
+- **You are woken when a session ends a turn.** Do not poll. If a session's
+  last `STATE.md` line is older than its step should take, look at it.
+- **Shared files have one owner.** The layout, the header, the route table
+  and the translation files belong to one named session; the others ask it,
+  or touch them last.
+- **Merge early, one at a time.** As soon as a feature enters the
+  integration branch, tell every other owner session to merge it. Merge one
+  branch, run the full suite, then the next. `git merge-tree --write-tree`
+  predicts a textual conflict without touching a checkout.
+- **Git does not see a broken contract.** Two features can change the same
+  API or the same rule with no textual conflict. The generated client, the
+  contract test and the full suite after each merge are what catch it.
+- When the batch is done, list the sessions and offer to archive them. Only
+  on the owner's yes.
+
+Use short-lived subagents only for a read or a search whose answer you need
+inside your own turn.
+
+## Who owns what, and when
+
+At any moment a file has exactly one owner. Ownership moves once.
+
+| phase | owner | judged by | ends when |
+| --- | --- | --- | --- |
+| building | one session per feature | gates, then the code judge on the diff | gates green, code judge empty, merged into integration |
+| finishing | one session per page, one for the shared base | one judge session per page | the page clears the bar and leaves the loop |
+| last round | the same | page judges on every page, plus the consistency judge | the full version clears the bar |
+
+- **The handover.** When a feature is merged, its owner stops and stays
+  resumable. Write in `STATE.md` which pages it produced and who owns each
+  from now on.
+- **A page leaves the loop alone.** A page that clears the bar frees its
+  owner for the next worst page; the others keep going. There is no waiting
+  for a whole round.
+- **Worst pages first.** Rank pages by their lowest measured and judged
+  score and start the three worst.
+- **A page owner does not edit the shared base.** It asks the base owner,
+  with the page, the viewport and the number. Two page owners fixing the
+  same button two ways is the failure this prevents.
+- **Finishing fixes the screen, not the feature.** When a page judge finds
+  wrong data, a plan reading what it should not, or a broken rule, reopen
+  the feature's session, which still has its context. The page owner waits
+  on that part and continues on the rest.
+- **A content decision goes to the product owner**, from whichever session
+  measured it, through you.
+
+**Small products skip the second phase.** Under about six pages, each
+feature owner finishes its own pages, and the judges stay separate. Decide
+at intake and write it in `STATE.md`.
 
 ## The order of work
 
@@ -48,13 +119,14 @@ laptop slow each other more than they save.
    write the project's `CLAUDE.md` from it: the non-negotiable rules, the
    build and test commands, the stack. Builders and evaluators read the
    project's copy, not this skill.
-3. **Slice.** Cut the work into vertical slices that do not share files.
-   One builder per slice, one worktree and one compose stack (own ports) per
-   builder. Write each brief from `templates.md`.
+3. **Slice.** Cut the work into features that do not share files. One
+   owner session per feature, one worktree and one compose stack (own ports)
+   each. Write each brief from `templates.md`.
 4. **Gate.** Nothing is graded before the automatic gates are green. Gates
    are listed in `house/quality-bar.md`.
-5. **Grade.** Run the graded loop in `loop/graded-loop.md`: measure first,
-   one judge on what changed, two judges on the last round.
+5. **Grade.** Run the graded loop in `loop/graded-loop.md`: the script
+   measures every page, one judge session per changed or flagged page, one
+   consistency judge across all pages on the last round.
 6. **Integrate.** Merge slices into one integration branch, fix what only
    shows when they meet (bundle budget, shared header, languages), run every
    gate again on the whole. The application branch moves only after that.

@@ -11,7 +11,9 @@ estimate.
 | cost | cause | fix |
 | --- | --- | --- |
 | Judges read 100+ screenshots | every page × tier × viewport, every round | measure first; judge only changed and flagged pages; cap at 40 images, JPEG, 1× scale |
-| Two judges every round | second opinion bought before it is needed | one judge per round, two on the last |
+| One judge skims fifteen pages | attention and context spread thin | one judge session per page, only changed and flagged pages |
+| Every judge pays the same start-up | grid, login, browser, per session | pre-made sign-in states, a per-page brief of twenty lines, the grid as a stable cached prefix |
+| Nobody sees differences between pages | judges each see one page | one consistency judge, last round only |
 | Judges count pixels | a model estimating "35 % empty" from an image | the script measures; the judge reads numbers |
 | Rounds on problems no layout can fix | content taller than the screen | escalate content decisions in the round they are measured |
 | A round graded on the wrong build | fixes not deployed | snapshot by commit hash |
@@ -79,8 +81,9 @@ most of its round waiting.
 ## Parallelism that works
 
 - The builder starts on measured defects while the judge is still judging.
-- Slices in separate worktrees with separate stacks build in parallel; their
-  browser evaluations run one after the other.
+- Features build in parallel, one builder session each, three at most.
+- Page judges run two at a time. A third browser on a laptop costs more in
+  slowness than it saves, and slow pages produce false layout-shift numbers.
 - Long steps first: start the build or the seed before writing the brief
   that needs it.
 

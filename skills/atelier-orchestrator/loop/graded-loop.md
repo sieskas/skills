@@ -3,6 +3,11 @@
 A loop takes one scope (a page family, a feature) from "built" to "clears
 the bar", with evidence, in a bounded number of rounds.
 
+In the finishing phase each page has its own owner session and its own
+judge session, so the loop below runs per page: a page that clears the bar
+stops, the others continue, and the round limit counts per page. The shared
+base has one owner that serves every page's requests between snapshots.
+
 ## Before round 1
 
 1. **Freeze the grid.** Write `GRID.md` from `templates.md`: scope, tiers,
@@ -23,7 +28,8 @@ the bar", with evidence, in a bounded number of rounds.
 builder fixes  →  gates  →  snapshot  →  measure  →  judge  →  round-N.md  →  stop rule
 ```
 
-1. **Builder** fixes the open defects, worst severity first, and commits.
+1. **Owner** (the feature's builder, or the page's owner when finishing)
+   fixes the open defects, worst severity first, and commits.
 2. **Gates** all green (`house/quality-bar.md`). A red gate ends the round
    here; there is nothing to grade.
 3. **Snapshot** the commit and serve it on its own port. Write the commit
@@ -31,26 +37,52 @@ builder fixes  →  gates  →  snapshot  →  measure  →  judge  →  round-N
 4. **Measure** (`atelier-evaluator`, measurer role). The script fills every
    measured criterion and lists the pages that fail one. This costs seconds
    and no judgement.
-5. **Judge** (judge role), only on:
+5. **Judge.** One judge session per page, only for:
    - pages whose files changed in this round (map the diff to routes),
    - pages the measurer flagged,
    - one unchanged page as a control, a different one each round.
-   The judge gets the grid, the measurement JSON and the URL. Not the code,
-   not the builder's notes, not the previous scores.
-6. **Record.** `round-N.md`: scores per page and tier, defects with
-   severity, evidence, what moved since the last round. Update `STATE.md`.
+   Each judge gets the grid, its page's slice of the measurement JSON and
+   the URL. Not the code, not the builder's notes, not the previous scores,
+   not the other judges' files. It writes `round-N/<page>.md`. Two judges
+   run at a time; the others wait.
+6. **Record.** You assemble `round-N.md` from the page files: scores per
+   page and tier, defects with severity, evidence, what moved since the last
+   round. Update `STATE.md`.
 7. **Stop rule** below.
 
-While the judge works, the builder may start on defects the measurer already
+While the judges work, the builder may start on defects the measurer already
 proved. It may not touch the snapshot.
 
 ## The last round
 
 When a round clears the bar on what was judged, run the full version once:
-every page, every tier, the full viewport matrix, two judges who do not see
-each other's notes, plus the reader role on pages with a comprehension
-criterion. Scores are averaged; a gap of 3 or more between the two judges on
-one cell is looked at, not averaged away.
+
+- a page judge on every page, every tier, the full viewport matrix;
+- one **consistency judge** that visits all pages in one session and looks
+  only at what a page judge cannot see: the same control behaving or looking
+  different from page to page, vocabulary that changes, states designed on
+  one page and missing on another, navigation that loses the reader;
+- the reader role on pages with a comprehension criterion.
+
+## Keeping judges comparable
+
+A judge per page sees more, but two judges do not score alike by default.
+
+- The grid's anchors (what a 10, 8, 5 and 2 look like) are the reference;
+  a score without the anchor it matches is rejected.
+- Every judge scores the same **calibration page** first, a page already
+  scored in round 0. A judge more than 2 points away from the reference on
+  a criterion is told so once and rescores; you note the offset.
+- The measured criteria are identical for everyone because the script
+  decides them.
+- On the last round, a page whose score moved by 3 or more without a change
+  in its files is judged a second time by a fresh session.
+- **The owner audits the judges.** Once per loop, give the product owner
+  five judged cells with their screenshots and ask for their own score. A
+  judge that agrees with itself is not thereby right; where the owner
+  differs by 2 or more, add that case to the grid's anchors as an example.
+- Re-run the calibration page whenever the judge's model changes. A new
+  model is a new instrument.
 
 ## Stop rule
 

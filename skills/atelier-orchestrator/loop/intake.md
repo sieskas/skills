@@ -42,16 +42,19 @@ say which default you took.
 13. What may be done without asking: local commits (default yes), merges
     between local branches of this batch (default yes), push (default no),
     anything on a shared environment (default no).
-14. Token and time budget for the batch, and what to cut first if it runs
-    short (default: drop the second judge, then the full viewport matrix,
-    never the gates).
-15. When the owner is away: stop at the first escalation, or park it and
+14. Is the product large enough for a finishing phase with one owner per
+    page (default: yes from about six pages; under that, each feature owner
+    finishes its own pages)?
+15. Token and time budget for the batch, and what to cut first if it runs
+    short (default: drop the consistency judge's full matrix, then the
+    control page, never the gates).
+16. When the owner is away: stop at the first escalation, or park it and
     continue on what does not depend on it (default: park and continue).
 
 ## Machine
 
-16. Which ports and stacks already run and must not be touched?
-17. Is a visible browser acceptable while the owner works on the machine?
+17. Which ports and stacks already run and must not be touched?
+18. Is a visible browser acceptable while the owner works on the machine?
 
 Write the answers in `docs/house/INTAKE.md` in the project. Every later
 brief points to it instead of repeating it.

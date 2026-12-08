@@ -75,7 +75,7 @@ Viewports, full: + 1280×720, 1860×850, 1920×1080, 2560×1300, 200 % zoom
 ```markdown
 # State: <loop>
 
-Resume point: round <N>, step <builder | gates | snapshot | measure | judge>,
+Resume point: round <N>, step <builder | gates | snapshot | measure | judges>,
 commit <hash>, snapshot on port <P>.
 
 ## Log
@@ -83,6 +83,16 @@ commit <hash>, snapshot on port <P>.
 - 14:20 gates green: backend 212/212, unit 64/64, e2e 98/98, bundle 141/150 KB
 - 14:24 snapshot served on 4300
 - 14:31 measurer done, 6 pages flagged
+
+## Sessions
+| name | id | role | scope | state | last report |
+| --- | --- | --- | --- | --- | --- |
+| reports | <id> | feature owner | feature: reports | merged, resumable | 13:40 merged |
+| base | <id> | base owner | layout, header, components, theme | working | 14:05 header request served |
+| page-settings | <id> | page owner | /settings | working | 14:02 fixes committed |
+| judge-settings | <id> | page judge | /settings | queued | |
+
+Phase: <building | finishing | last round>. Pages cleared: <...>.
 
 ## Inherited
 <failures that exist on the base commit, and who fixes them>

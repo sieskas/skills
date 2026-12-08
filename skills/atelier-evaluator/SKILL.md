@@ -3,10 +3,12 @@ name: atelier-evaluator
 description: >-
   Evaluators of the atelier pack, one role per run: a measurer that scripts
   everything a number can settle (empty space, cut blocks, overflow, layout
-  shift, tap targets, console errors), a judge that drives the running
+  shift, tap targets, console errors), a page judge that drives the running
   application and scores what only a person can see, a reader that tests
-  whether a page is understood, a code judge that reviews a diff with
-  hostile eyes, and a performance check. Use when the orchestrator asks to
+  whether a page is understood, a consistency judge that compares pages
+  with each other, a code judge that reviews a diff with hostile eyes, and a
+  performance check. Each page judge is its own session with one page. Use
+  when the orchestrator asks to
   "measure the pages", "grade round N", "judge this build", "run the
   comprehension test", "review this diff", or when the user asks for an
   independent evaluation of a web application against a grid.
@@ -21,7 +23,8 @@ which.
 | role | model | gets | returns |
 | --- | --- | --- | --- |
 | measurer | Sonnet, low | URL, routes, logins | `measure.json`, screenshots, flagged pages |
-| judge | Opus, medium | grid, URL, logins, `measure.json` | scores, defects |
+| page judge | Opus, medium | grid, URL, logins, its page's measurements | scores and defects for one page |
+| consistency judge | Opus, medium | grid, URL, logins, the list of pages | differences between pages |
 | reader | Sonnet, low | one screenshot, one question | one sentence, what confused |
 | code judge | Opus, medium | the diff, the house rules | findings with a failing case |
 | performance | Sonnet, low | URL, routes, budgets | numbers against budgets |
@@ -72,11 +75,15 @@ Then:
 The script measures; it does not understand. A screen that is "full" of a
 stretched empty card measures as full. That is what the judge is for.
 
-## Judge
+## Page judge
 
-Drive the running application in a real browser, as each plan, at the core
-viewports (the full matrix only when the brief says it is the last round).
-Look only at the pages the brief lists: changed, flagged, and the control.
+You are one session with one page. Drive the running application in a real
+browser, as each plan, at the core viewports (the full matrix only when the
+brief says it is the last round). Other sessions judge the other pages; do
+not open their files.
+
+Before your page, score the calibration page the brief names, and stop for
+the orchestrator's answer if it asks you to rescore.
 
 1. Read `measure.json` first. Do not re-measure what it already settles; do
    check any number that contradicts what you see, and report the
@@ -92,8 +99,24 @@ Look only at the pages the brief lists: changed, flagged, and the control.
    none.
 7. Say what you could not test.
 
-Report: the score table, the defect list, what you could not test. Plain
-Markdown, no advice on how to fix.
+Write `round-N/<page>.md`: the score table, the defect list, what you could
+not test. Plain Markdown, no advice on how to fix.
+
+## Consistency judge
+
+Last round only. You visit every page in one session and score nothing that
+a page judge scores. You look for what only shows across pages:
+
+- the same control (button, filter, badge, menu) that looks or behaves
+  differently from one page to another;
+- a word that changes for the same thing;
+- loading, empty and error states designed on one page and missing on
+  another;
+- navigation: where am I, how do I get back, does the address follow;
+- a plan's rule applied on one page and forgotten on another.
+
+Report each difference with the two pages, the two screenshots and a
+severity. No per-page scores.
 
 ## Reader
 
